@@ -192,11 +192,11 @@ export class CustomersService {
 }
 
 export async function loyaltySummary(tx: Tx, salonId: string, customerId: string) {
-  const [last, txns, redemptions, memberships] = await Promise.all([
-    tx.loyalty_transactions.findFirst({ where: { salon_id: salonId, customer_id: customerId }, orderBy: { created_at: 'desc' } }),
+  const [agg, txns, redemptions, memberships] = await Promise.all([
+    tx.loyalty_transactions.aggregate({ where: { salon_id: salonId, customer_id: customerId }, _sum: { points: true } }),
     tx.loyalty_transactions.findMany({ where: { salon_id: salonId, customer_id: customerId }, orderBy: { created_at: 'desc' }, take: 50 }),
     tx.reward_redemptions.findMany({ where: { salon_id: salonId, customer_id: customerId }, orderBy: { created_at: 'desc' }, take: 20 }),
     tx.customer_memberships.findMany({ where: { salon_id: salonId, customer_id: customerId }, orderBy: { created_at: 'desc' } }),
   ]);
-  return { balance: last?.balance_after ?? 0, transactions: txns, redemptions, memberships };
+  return { balance: agg._sum.points ?? 0, transactions: txns, redemptions, memberships };
 }

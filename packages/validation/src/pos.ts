@@ -5,9 +5,10 @@ const paymentMethod = z.enum(['cash', 'card', 'mobile_wallet', 'bank_transfer'])
 
 export const invoiceItemInput = z
   .object({
-    item_type: z.enum(['service', 'product', 'custom']),
+    item_type: z.enum(['service', 'product', 'membership', 'custom']),
     service_id: z.uuid().optional(),
     product_id: z.uuid().optional(),
+    membership_plan_id: z.uuid().optional(),
     staff_id: z.uuid().optional(),
     description: z.string().trim().min(1).max(200).optional(),
     quantity: z.number().positive().max(1000).default(1),
@@ -17,6 +18,7 @@ export const invoiceItemInput = z
   })
   .refine((v) => v.item_type !== 'service' || !!v.service_id, { message: 'service_id required', path: ['service_id'] })
   .refine((v) => v.item_type !== 'product' || !!v.product_id, { message: 'product_id required', path: ['product_id'] })
+  .refine((v) => v.item_type !== 'membership' || !!v.membership_plan_id, { message: 'membership_plan_id required', path: ['membership_plan_id'] })
   .refine((v) => v.item_type !== 'custom' || (!!v.description && v.unit_price !== undefined), { message: 'custom items need description and unit_price' });
 export type InvoiceItemInput = z.infer<typeof invoiceItemInput>;
 

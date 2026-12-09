@@ -17,6 +17,9 @@ import { SalonsModule } from './modules/salons/salons.module';
 import { AppointmentsModule } from './modules/appointments/appointments.module';
 import { CustomerPortalModule } from './modules/customer-portal/customer-portal.module';
 import { QueueModule } from './modules/queue/queue.module';
+import { PosModule } from './modules/pos/pos.module';
+import { CommissionsModule } from './modules/commissions/commissions.module';
+import { LoyaltyModule } from './modules/loyalty/loyalty.module';
 import { CustomersModule } from './modules/customers/customers.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { SchedulingModule } from './modules/scheduling/scheduling.module';
@@ -46,6 +49,9 @@ import { StaffModule } from './modules/staff/staff.module';
     AppointmentsModule,
     CustomerPortalModule,
     QueueModule,
+    CommissionsModule,
+    LoyaltyModule,
+    PosModule,
   ],
   controllers: [HealthController],
   providers: [

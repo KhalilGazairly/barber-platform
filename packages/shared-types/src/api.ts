@@ -8,6 +8,7 @@ export interface PaginationMeta {
   page_size: number;
   total: number;
   total_pages: number;
+  summary?: Record<string, unknown>;
 }
 export interface ApiErrorBody {
   error: {

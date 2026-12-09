@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { isoDateTime, money, nonEmpty } from './common';
+import { money, nonEmpty } from './common';
 
 export const loyaltyProgramSchema = z.object({
   is_active: z.boolean(),
@@ -60,7 +60,6 @@ export type CreateMembershipPlanInput = z.infer<typeof createMembershipPlanSchem
 export const sellMembershipSchema = z.object({
   plan_id: z.uuid(),
   branch_id: z.uuid(),
-  starts_at: isoDateTime.optional(),
 });
 export type SellMembershipInput = z.infer<typeof sellMembershipSchema>;
 
