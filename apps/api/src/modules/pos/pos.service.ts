@@ -125,6 +125,11 @@ export class PosService {
   async create(ctx: TenantContext, input: CreateInvoiceInput, meta: RequestMeta) {
     assertBranchAccess(ctx, input.branch_id);
     return this.db.run(ctx.db, async (tx) => {
+      // One live invoice per queue entry (also enforced by uq_invoice_queue_entry): a repeated checkout returns it.
+      if (input.queue_entry_id) {
+        const existing = await tx.invoices.findFirst({ where: { queue_entry_id: input.queue_entry_id, salon_id: ctx.salonId, status: { not: 'voided' } }, select: { id: true } });
+        if (existing) return this.load(tx, existing.id);
+      }
       const inv = await this.createDraft(tx, ctx, input);
       await this.audit.log(tx, { salonId: ctx.salonId, actorUserId: ctx.userId, action: 'invoice.create', entityType: 'invoice', entityId: inv.id, after: inv, meta });
       return inv;

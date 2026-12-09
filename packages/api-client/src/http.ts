@@ -60,7 +60,11 @@ export class Http {
   private refreshing: Promise<TokenPair | null> | null = null;
   constructor(private readonly o: HttpOptions) {}
 
-  private get fetch() { return this.o.fetchImpl ?? fetch; }
+  /** Called as a plain function: browsers throw "Illegal invocation" if window.fetch runs with another `this`. */
+  private fetch(input: string, init: RequestInit): Promise<Response> {
+    const f = this.o.fetchImpl ?? globalThis.fetch;
+    return f(input, init);
+  }
 
   private async doRefresh(): Promise<TokenPair | null> {
     if (!this.o.refresh) return null;

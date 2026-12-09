@@ -47,7 +47,7 @@ export function createBusinessClient(o: BusinessClientOptions) {
     staff: { list: (q?: { branch_id?: string }) => http.get<T.Staff[]>('/staff', q) },
     customers: {
       list: (q: { search?: string; page?: number; page_size?: number }) => http.page<T.Customer>('/customers', q),
-      get: (cid: string) => http.get<T.Customer & { stats: Record<string, unknown> }>(`/customers/${id(cid)}`),
+      get: (cid: string) => http.get<T.Customer & { stats: T.CustomerStats }>(`/customers/${id(cid)}`),
       create: (b: In<typeof V.createCustomerSchema>) => http.post<T.Customer>('/customers', b),
       loyalty: (cid: string) => http.get<T.LoyaltySummary>(`/customers/${id(cid)}/loyalty`),
     },
@@ -115,9 +115,9 @@ export function createCustomerClient(o: CustomerClientOptions) {
     http, tokens,
     discovery: {
       salons: (q: { search?: string; page?: number } = {}) => http.get<T.PublicSalon[]>('/public/salons', q, { auth: false, salon: false }),
-      salon: (sid: string) => http.get<T.PublicSalon & { branches: (T.Branch & { branch_working_hours: unknown[] })[]; settings: Record<string, unknown> }>(`/public/salons/${id(sid)}`, undefined, { auth: false, salon: false }),
-      services: (sid: string, branch_id?: string) => http.get<T.Service[]>(`/public/salons/${id(sid)}/services`, { branch_id }, { auth: false, salon: false }),
-      staff: (sid: string, branch_id?: string) => http.get<T.Staff[]>(`/public/salons/${id(sid)}/staff`, { branch_id }, { auth: false, salon: false }),
+      salon: (sid: string) => http.get<T.SalonProfile>(`/public/salons/${id(sid)}`, undefined, { auth: false, salon: false }),
+      services: (sid: string, branch_id?: string) => http.get<T.PublicService[]>(`/public/salons/${id(sid)}/services`, { branch_id }, { auth: false, salon: false }),
+      staff: (sid: string, branch_id?: string) => http.get<T.PublicStaff[]>(`/public/salons/${id(sid)}/staff`, { branch_id }, { auth: false, salon: false }),
       reviews: (sid: string) => http.get<{ average_rating: number | null; count: number; reviews: unknown[] }>(`/public/salons/${id(sid)}/reviews`, undefined, { auth: false, salon: false }),
     },
     auth: {
@@ -158,7 +158,7 @@ export function createCustomerClient(o: CustomerClientOptions) {
       summary: () => http.get<T.LoyaltySummary>('/customer/loyalty', undefined, { salon: false }),
       rewards: () => http.get<{ program_active: boolean; balance: number; rewards: T.Reward[]; active_codes: { id: string; code: string; expires_at: string; reward_snapshot: T.Reward }[] }>('/customer/loyalty/rewards', undefined, { salon: false }),
       redeem: (reward_id: string, idempotency_key?: string) => http.post<{ id: string; code: string; expires_at: string }>('/customer/loyalty/redeem', { reward_id, idempotency_key }, { salon: false }),
-      memberships: () => http.get<Record<string, unknown>[]>('/customer/memberships', undefined, { salon: false }),
+      memberships: () => http.get<T.CustomerMembership[]>('/customer/memberships', undefined, { salon: false }),
     },
   };
 }

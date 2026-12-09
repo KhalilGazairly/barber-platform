@@ -105,6 +105,22 @@ describe('Queue (integration)', () => {
     expect(detail.events.map((e: { event_type: string }) => e.event_type)).toEqual(['joined', 'call', 'start', 'complete']);
   });
 
+  it('checks out a served entry into one draft invoice; a repeated checkout returns the same invoice', async () => {
+    const cid = await newCustomer('Checkout walk-in');
+    const e = (await join({ customer_id: cid, service_ids: [s.haircut], requested_staff_id: s.barber2 }).expect(201)).body.data;
+    const early = await s.auth(t.http().post('/api/v1/invoices')).send({ branch_id: s.branchId, queue_entry_id: e.id });
+    expect(early.status).toBe(422);
+    await act(e.id, 'start').expect(200);
+    await act(e.id, 'complete').expect(200);
+    const a = (await s.auth(t.http().post('/api/v1/invoices')).send({ branch_id: s.branchId, queue_entry_id: e.id }).expect(201)).body.data;
+    expect(a.status).toBe('draft');
+    expect(a.customer_id).toBe(cid);
+    expect(a.items).toHaveLength(1);
+    expect(a.items[0].staff_id).toBe(s.barber2);
+    const again = (await s.auth(t.http().post('/api/v1/invoices')).send({ branch_id: s.branchId, queue_entry_id: e.id }).expect(201)).body.data;
+    expect(again.id).toBe(a.id);
+  });
+
   it('manual reassignment keeps the requested barber and marks the type', async () => {
     const c = await newCustomer();
     const e = (await join({ customer_id: c, service_ids: [s.beard], requested_staff_id: s.barber1 }).expect(201)).body.data;

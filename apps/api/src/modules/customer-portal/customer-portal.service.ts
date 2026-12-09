@@ -124,12 +124,16 @@ export class CustomerPortalService {
     await this.assertPublicSalon(input.salon_id);
     const salonId = input.salon_id;
     const result = await this.db.run({ salonId }, async (tx) => {
-      const err = await this.otp.verifyCustomerOtp(tx, salonId, input.phone, input.code);
-      if (err) return { error: err };
       let customer = await tx.customers.findFirst({ where: { salon_id: salonId, phone_normalized: input.phone } });
+      // A new customer without a name: check the code but keep it valid, so the app can
+      // send it again together with the name. NAME_REQUIRED is only revealed for a correct
+      // code, so it cannot be used to probe which phones are customers of the salon.
+      const needsName = !customer && !input.full_name;
+      const err = await this.otp.verifyCustomerOtp(tx, salonId, input.phone, input.code, !needsName);
+      if (err) return { error: err };
       let isNew = false;
       if (!customer) {
-        if (!input.full_name) return { error: 'NAME_REQUIRED' };
+        if (needsName || !input.full_name) return { error: 'NAME_REQUIRED' };
         customer = await tx.customers.create({
           data: {
             salon_id: salonId, phone_normalized: input.phone, full_name: input.full_name, source: 'customer_app',
@@ -147,8 +151,8 @@ export class CustomerPortalService {
     });
     if ('error' in result) {
       if (result.error === 'NAME_REQUIRED') {
-        // The OTP is consumed; ask the app to resend with the customer's name.
-        throw AppError.unprocessable('NAME_REQUIRED', 'New customer: full_name is required, request a new code and include it');
+        // The code is still valid: the app retries verify-otp with the same code and full_name.
+        throw AppError.unprocessable('NAME_REQUIRED', 'New customer: send the same code again together with full_name');
       }
       if (result.error === 'BLOCKED') throw AppError.forbidden('This account cannot sign in to this salon');
       throw AppError.unprocessable(String(result.error), 'Invalid or expired code');

@@ -153,7 +153,11 @@ export class OtpService {
   }
 
   /** Returns an error code instead of throwing so the attempt counter commits. */
-  async verifyCustomerOtp(tx: Tx, salonId: string, phone: string, code: string): Promise<null | string> {
+  /**
+   * Checks a customer OTP. With `consume = false` a correct code stays usable (attempts are
+   * still counted): used when a new customer must first supply their name.
+   */
+  async verifyCustomerOtp(tx: Tx, salonId: string, phone: string, code: string, consume = true): Promise<null | string> {
     const otp = await tx.customer_otp_verifications.findFirst({
       where: { salon_id: salonId, phone_normalized: phone, consumed_at: null },
       orderBy: { created_at: 'desc' },
@@ -165,6 +169,7 @@ export class OtpService {
        RETURNING attempts`;
     if (counted.length === 0) return ERROR_CODES.OTP_TOO_MANY_ATTEMPTS;
     if (!safeEqualHex(otp.code_hash, this.hashCode(`customer:${salonId}`, phone, code))) return ERROR_CODES.OTP_INVALID;
+    if (!consume) return null;
     const consumed = await tx.customer_otp_verifications.updateMany({
       where: { id: otp.id, consumed_at: null },
       data: { consumed_at: new Date() },

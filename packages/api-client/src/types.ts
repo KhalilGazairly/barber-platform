@@ -49,3 +49,16 @@ export interface Dashboard {
 }
 export interface PublicSalon { id: string; name: string; slug: string; logo_url: string | null; description: string | null; city?: string | null; branch_count?: number }
 export interface SalonAdminRow { id: string; name: string; slug: string; status: string; created_at: string; subscription?: { status: string; plan_code?: string } | null }
+export interface PublicService { id: string; name_ar: string; name_en: string | null; description: string | null; price: Money; duration_minutes: number; category: { id: string; name_ar: string; name_en: string | null } | null }
+export interface PublicStaff { id: string; display_name: string; title: string | null; bio: string | null; photo_url: string | null; branch_id: string; service_ids: string[] }
+export interface PublicBranch { id: string; name: string; address_line: string | null; city: string | null; governorate: string | null; phone_normalized: string | null; timezone: string; working_hours: { day_of_week: number; start_minute: number; end_minute: number }[] }
+export interface SalonProfile extends PublicSalon {
+  phone_normalized: string | null; branches: PublicBranch[]; allow_online_booking: boolean; queue_assignment_mode: 'customer_choice' | 'automatic' | 'both';
+  cancellation_notice_minutes: number; rating: { average: number | null; count: number };
+}
+export interface CustomerMembership {
+  id: string; status: string; starts_at: string; ends_at: string; is_current: boolean;
+  plan_snapshot: { plan_id: string; name_ar: string; name_en: string | null; price: Money; duration_days: number };
+  entitlements: { service_id: string; quantity: number | null; used: number; remaining: number | null }[];
+}
+export interface CustomerStats { visit_count: number; no_show_count: number; last_visit_at: string | null; total_spent: Money }

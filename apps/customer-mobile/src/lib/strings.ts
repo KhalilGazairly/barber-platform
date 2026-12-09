@@ -1,0 +1,51 @@
+import { commonDict, Dict, Lang } from '@barber/mobile-core';
+
+const ar: Dict = {
+  'app.name': 'حلاقي',
+  'tab.home': 'الرئيسية', 'tab.explore': 'استكشف', 'tab.bookings': 'حجوزاتي', 'tab.loyalty': 'النقاط', 'tab.profile': 'حسابي',
+  'salons.title': 'اختر الصالون', 'salons.search': 'ابحث باسم الصالون', 'salons.select': 'اختيار',
+  'login.title': 'تسجيل الدخول', 'login.phone': 'رقم الموبايل', 'login.sendCode': 'إرسال الكود', 'login.code': 'كود التحقق',
+  'login.verify': 'تأكيد', 'login.name': 'الاسم بالكامل', 'login.nameNeeded': 'أهلاً بك! اكتب اسمك لإكمال التسجيل',
+  'login.invalidPhone': 'أدخل رقم موبايل مصري صحيح', 'login.codeSent': 'تم إرسال الكود إلى {phone}', 'login.changeSalon': 'تغيير الصالون',
+  'home.greeting': 'أهلاً {name}', 'home.book': 'احجز موعد', 'home.queue': 'انضم للطابور الآن', 'home.next': 'موعدك القادم',
+  'home.inQueue': 'أنت في الطابور', 'home.rating': '{avg} ★ ({count} تقييم)',
+  'book.title': 'حجز موعد', 'book.branch': 'الفرع', 'book.services': 'اختر الخدمات', 'book.barber': 'اختر الحلاق', 'book.time': 'اختر الموعد',
+  'book.note': 'ملاحظة (اختياري)', 'book.summary': 'ملخص الحجز', 'book.total': 'الإجمالي', 'book.confirm': 'تأكيد الحجز', 'book.noSlots': 'لا توجد مواعيد متاحة في هذا اليوم',
+  'book.done': 'تم الحجز بنجاح', 'book.duration': 'المدة', 'book.disabled': 'الحجز أونلاين غير متاح لهذا الصالون',
+  'appt.title': 'تفاصيل الحجز', 'appt.cancel': 'إلغاء الحجز', 'appt.cancelConfirm': 'هل تريد إلغاء الحجز؟', 'appt.cancelWindow': 'يمكن الإلغاء حتى {n} دقيقة قبل الموعد',
+  'appt.review': 'قيّم زيارتك', 'appt.reviewSent': 'شكراً لتقييمك', 'appt.comment': 'تعليق (اختياري)', 'appt.with': 'مع {name}',
+  'bookings.upcoming': 'القادمة', 'bookings.past': 'السابقة',
+  'queue.join': 'الانضمام للطابور', 'queue.ticket': 'تذكرة رقم {n}', 'queue.ahead': 'أمامك {n}', 'queue.eta': 'الوقت المتوقع: {n} دقيقة',
+  'queue.yourTurn': 'دورك الآن! توجه للحلاق', 'queue.leave': 'مغادرة الطابور', 'queue.live': 'تحديث مباشر', 'queue.barber': 'الحلاق: {name}',
+  'loyalty.balance': 'رصيد النقاط', 'loyalty.rewards': 'المكافآت', 'loyalty.redeem': 'استبدال', 'loyalty.cost': '{n} نقطة', 'loyalty.codes': 'أكواد جاهزة للاستخدام',
+  'loyalty.inactive': 'برنامج الولاء غير مفعّل في هذا الصالون', 'loyalty.history': 'السجل', 'loyalty.memberships': 'اشتراكاتي', 'loyalty.remaining': 'متبقي {n}',
+  'loyalty.unlimited': 'غير محدود', 'loyalty.showCode': 'اعرض الكود للكاشير',
+  'profile.title': 'حسابي', 'profile.language': 'اللغة', 'profile.marketing': 'استقبال العروض (إشعارات)', 'profile.marketingSms': 'استقبال العروض (SMS)',
+  'profile.notifications': 'الإشعارات', 'profile.push': 'تفعيل الإشعارات', 'profile.pushOn': 'الإشعارات مفعلة', 'profile.saved': 'تم الحفظ',
+};
+
+const en: Dict = {
+  'app.name': 'Barberly',
+  'tab.home': 'Home', 'tab.explore': 'Explore', 'tab.bookings': 'Bookings', 'tab.loyalty': 'Loyalty', 'tab.profile': 'Profile',
+  'salons.title': 'Choose your salon', 'salons.search': 'Search salons', 'salons.select': 'Select',
+  'login.title': 'Sign in', 'login.phone': 'Mobile number', 'login.sendCode': 'Send code', 'login.code': 'Verification code',
+  'login.verify': 'Verify', 'login.name': 'Full name', 'login.nameNeeded': 'Welcome! Enter your name to finish signing up',
+  'login.invalidPhone': 'Enter a valid Egyptian mobile number', 'login.codeSent': 'Code sent to {phone}', 'login.changeSalon': 'Change salon',
+  'home.greeting': 'Hi {name}', 'home.book': 'Book an appointment', 'home.queue': 'Join the queue now', 'home.next': 'Your next appointment',
+  'home.inQueue': 'You are in the queue', 'home.rating': '{avg} ★ ({count} reviews)',
+  'book.title': 'Book', 'book.branch': 'Branch', 'book.services': 'Choose services', 'book.barber': 'Choose a barber', 'book.time': 'Choose a time',
+  'book.note': 'Note (optional)', 'book.summary': 'Summary', 'book.total': 'Total', 'book.confirm': 'Confirm booking', 'book.noSlots': 'No free times on this day',
+  'book.done': 'Booked!', 'book.duration': 'Duration', 'book.disabled': 'Online booking is not available for this salon',
+  'appt.title': 'Booking details', 'appt.cancel': 'Cancel booking', 'appt.cancelConfirm': 'Cancel this booking?', 'appt.cancelWindow': 'You can cancel up to {n} minutes before',
+  'appt.review': 'Rate your visit', 'appt.reviewSent': 'Thanks for your review', 'appt.comment': 'Comment (optional)', 'appt.with': 'with {name}',
+  'bookings.upcoming': 'Upcoming', 'bookings.past': 'Past',
+  'queue.join': 'Join the queue', 'queue.ticket': 'Ticket #{n}', 'queue.ahead': '{n} ahead of you', 'queue.eta': 'Estimated wait: {n} min',
+  'queue.yourTurn': "It's your turn! Please go to your barber", 'queue.leave': 'Leave the queue', 'queue.live': 'Live', 'queue.barber': 'Barber: {name}',
+  'loyalty.balance': 'Points balance', 'loyalty.rewards': 'Rewards', 'loyalty.redeem': 'Redeem', 'loyalty.cost': '{n} pts', 'loyalty.codes': 'Ready-to-use codes',
+  'loyalty.inactive': 'This salon has no loyalty program yet', 'loyalty.history': 'History', 'loyalty.memberships': 'My memberships', 'loyalty.remaining': '{n} left',
+  'loyalty.unlimited': 'Unlimited', 'loyalty.showCode': 'Show this code at checkout',
+  'profile.title': 'Profile', 'profile.language': 'Language', 'profile.marketing': 'Offers by push', 'profile.marketingSms': 'Offers by SMS',
+  'profile.notifications': 'Notifications', 'profile.push': 'Enable notifications', 'profile.pushOn': 'Notifications are on', 'profile.saved': 'Saved',
+};
+
+export const dicts: Record<Lang, Dict> = { ar: { ...commonDict.ar, ...ar }, en: { ...commonDict.en, ...en } };

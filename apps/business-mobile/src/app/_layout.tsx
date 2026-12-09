@@ -1,0 +1,52 @@
+import { useEffect, useState } from 'react';
+import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { ApiError } from '@barber/api-client';
+import { I18nProvider, Lang, prefs, useI18n } from '@barber/mobile-core';
+import { apiContext } from '../lib/api';
+import { SessionProvider } from '../lib/session';
+import { dicts } from '../lib/strings';
+
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { staleTime: 15_000, retry: (n, e) => !(e instanceof ApiError && e.status < 500) && n < 2 } },
+});
+
+function Routes() {
+  const { t } = useI18n();
+  return (
+    <Stack screenOptions={{ headerBackTitle: '' }}>
+      <Stack.Screen name="index" options={{ headerShown: false }} />
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen name="login" options={{ title: t('login.title') }} />
+      <Stack.Screen name="select" options={{ title: '' }} />
+      <Stack.Screen name="invoice/new" options={{ title: t('inv.new') }} />
+      <Stack.Screen name="invoice/[id]" options={{ title: t('inv.title') }} />
+      <Stack.Screen name="customer/[id]" options={{ title: '' }} />
+    </Stack>
+  );
+}
+
+export default function RootLayout() {
+  const [lang, setLang] = useState<Lang | null>(null);
+  useEffect(() => {
+    prefs.get('barber.lang').then((l) => { const v: Lang = l === 'en' ? 'en' : 'ar'; apiContext.setLang(v); setLang(v); });
+  }, []);
+  if (!lang) return null;
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <QueryClientProvider client={queryClient}>
+          <I18nProvider dicts={dicts} initial={lang} onChange={(l: Lang) => { apiContext.setLang(l); void prefs.set('barber.lang', l); }}>
+            <SessionProvider>
+              <StatusBar style="auto" />
+              <Routes />
+            </SessionProvider>
+          </I18nProvider>
+        </QueryClientProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
+  );
+}

@@ -13,3 +13,7 @@ android/
 web-build/
 .DS_Store
 *.tsbuildinfo
+
+# local Redis snapshots
+dump.rdb
+*.rdb

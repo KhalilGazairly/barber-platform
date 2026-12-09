@@ -1,0 +1,53 @@
+import { commonDict, Dict, Lang } from '@barber/mobile-core';
+
+const ar: Dict = {
+  'tab.dashboard': 'اليوم', 'tab.appointments': 'المواعيد', 'tab.queue': 'الطابور', 'tab.customers': 'العملاء', 'tab.more': 'المزيد',
+  'login.title': 'دخول الصالون', 'login.phone': 'رقم الموبايل', 'login.invalidPhone': 'أدخل رقم موبايل مصري صحيح', 'login.password': 'كلمة المرور', 'login.submit': 'دخول',
+  'login.pickSalon': 'اختر الصالون', 'login.noSalon': 'هذا الحساب غير مرتبط بأي صالون',
+  'branch.pick': 'اختر الفرع', 'branch.title': 'الفرع',
+  'dash.sales': 'المبيعات', 'dash.collected': 'المحصّل', 'dash.invoices': '{n} فاتورة', 'dash.avg': 'متوسط الفاتورة',
+  'dash.appointments': 'المواعيد', 'dash.queue': 'الطابور', 'dash.newCustomers': 'عملاء جدد', 'dash.topServices': 'الأكثر طلباً', 'dash.upcoming': 'المواعيد القادمة',
+  'dash.noAccess': 'ليس لديك صلاحية عرض التقارير',
+  'appt.confirm': 'تأكيد', 'appt.checkIn': 'تسجيل وصول', 'appt.start': 'بدء', 'appt.complete': 'إنهاء', 'appt.noShow': 'لم يحضر', 'appt.cancel': 'إلغاء',
+  'appt.checkout': 'الدفع', 'appt.today': 'اليوم', 'appt.tomorrow': 'غداً',
+  'queue.open': 'مفتوح', 'queue.paused': 'متوقف مؤقتاً', 'queue.closed': 'مغلق', 'queue.notOpened': 'لم يُفتح بعد',
+  'queue.pause': 'إيقاف مؤقت', 'queue.resume': 'استئناف', 'queue.close': 'إغلاق الطابور', 'queue.openNow': 'فتح الطابور',
+  'queue.add': 'إضافة عميل', 'queue.call': 'نداء', 'queue.start': 'بدء', 'queue.complete': 'إنهاء', 'queue.skip': 'تخطي', 'queue.cancel': 'إلغاء',
+  'queue.assign': 'تعيين حلاق', 'queue.unassigned': 'بدون حلاق', 'queue.wait': '~{n} د', 'queue.live': 'مباشر', 'queue.checkout': 'الدفع',
+  'queue.guestName': 'اسم العميل', 'queue.guestPhone': 'موبايل العميل', 'queue.auto': 'تعيين تلقائي',
+  'cust.search': 'ابحث بالاسم أو الموبايل', 'cust.new': 'عميل جديد', 'cust.name': 'الاسم', 'cust.phone': 'الموبايل', 'cust.visits': 'الزيارات', 'cust.spent': 'إجمالي الإنفاق',
+  'cust.points': 'النقاط', 'cust.lastVisit': 'آخر زيارة', 'cust.newSale': 'فاتورة جديدة',
+  'inv.title': 'الفاتورة', 'inv.new': 'بيع سريع', 'inv.items': 'البنود', 'inv.addService': 'إضافة خدمة', 'inv.subtotal': 'الإجمالي الفرعي', 'inv.discount': 'الخصم',
+  'inv.tax': 'الضريبة', 'inv.total': 'الإجمالي', 'inv.paid': 'المدفوع', 'inv.balance': 'المتبقي', 'inv.issue': 'إصدار الفاتورة', 'inv.reward': 'كود مكافأة',
+  'inv.applyReward': 'تطبيق', 'inv.pay': 'تسجيل دفعة', 'inv.amount': 'المبلغ', 'inv.reference': 'رقم مرجعي (اختياري)', 'inv.payments': 'المدفوعات',
+  'inv.void': 'إلغاء الفاتورة', 'inv.voidReason': 'سبب الإلغاء', 'inv.create': 'إنشاء الفاتورة', 'inv.walkIn': 'عميل عابر', 'inv.remove': 'حذف',
+  'pay.cash': 'نقدي', 'pay.card': 'بطاقة', 'pay.mobile_wallet': 'محفظة', 'pay.bank_transfer': 'تحويل بنكي',
+  'more.language': 'اللغة', 'more.salon': 'الصالون', 'more.recent': 'آخر الفواتير',
+};
+
+const en: Dict = {
+  'tab.dashboard': 'Today', 'tab.appointments': 'Appointments', 'tab.queue': 'Queue', 'tab.customers': 'Customers', 'tab.more': 'More',
+  'login.title': 'Salon sign in', 'login.phone': 'Mobile number', 'login.invalidPhone': 'Enter a valid Egyptian mobile number', 'login.password': 'Password', 'login.submit': 'Sign in',
+  'login.pickSalon': 'Choose a salon', 'login.noSalon': 'This account is not linked to any salon',
+  'branch.pick': 'Choose a branch', 'branch.title': 'Branch',
+  'dash.sales': 'Sales', 'dash.collected': 'Collected', 'dash.invoices': '{n} invoices', 'dash.avg': 'Average ticket',
+  'dash.appointments': 'Appointments', 'dash.queue': 'Queue', 'dash.newCustomers': 'New customers', 'dash.topServices': 'Top services', 'dash.upcoming': 'Upcoming',
+  'dash.noAccess': "You don't have access to reports",
+  'appt.confirm': 'Confirm', 'appt.checkIn': 'Check in', 'appt.start': 'Start', 'appt.complete': 'Complete', 'appt.noShow': 'No-show', 'appt.cancel': 'Cancel',
+  'appt.checkout': 'Checkout', 'appt.today': 'Today', 'appt.tomorrow': 'Tomorrow',
+  'queue.open': 'Open', 'queue.paused': 'Paused', 'queue.closed': 'Closed', 'queue.notOpened': 'Not opened yet',
+  'queue.pause': 'Pause', 'queue.resume': 'Resume', 'queue.close': 'Close queue', 'queue.openNow': 'Open queue',
+  'queue.add': 'Add walk-in', 'queue.call': 'Call', 'queue.start': 'Start', 'queue.complete': 'Complete', 'queue.skip': 'Skip', 'queue.cancel': 'Cancel',
+  'queue.assign': 'Assign barber', 'queue.unassigned': 'Unassigned', 'queue.wait': '~{n} min', 'queue.live': 'Live', 'queue.checkout': 'Checkout',
+  'queue.guestName': 'Customer name', 'queue.guestPhone': 'Customer mobile', 'queue.auto': 'Auto-assign',
+  'cust.search': 'Search by name or mobile', 'cust.new': 'New customer', 'cust.name': 'Name', 'cust.phone': 'Mobile', 'cust.visits': 'Visits', 'cust.spent': 'Total spent',
+  'cust.points': 'Points', 'cust.lastVisit': 'Last visit', 'cust.newSale': 'New sale',
+  'inv.title': 'Invoice', 'inv.new': 'Quick sale', 'inv.items': 'Items', 'inv.addService': 'Add service', 'inv.subtotal': 'Subtotal', 'inv.discount': 'Discount',
+  'inv.tax': 'VAT', 'inv.total': 'Total', 'inv.paid': 'Paid', 'inv.balance': 'Balance due', 'inv.issue': 'Issue invoice', 'inv.reward': 'Reward code',
+  'inv.applyReward': 'Apply', 'inv.pay': 'Record payment', 'inv.amount': 'Amount', 'inv.reference': 'Reference (optional)', 'inv.payments': 'Payments',
+  'inv.void': 'Void invoice', 'inv.voidReason': 'Reason', 'inv.create': 'Create invoice', 'inv.walkIn': 'Walk-in customer', 'inv.remove': 'Remove',
+  'pay.cash': 'Cash', 'pay.card': 'Card', 'pay.mobile_wallet': 'Wallet', 'pay.bank_transfer': 'Bank transfer',
+  'more.language': 'Language', 'more.salon': 'Salon', 'more.recent': 'Recent invoices',
+};
+
+export const dicts: Record<Lang, Dict> = { ar: { ...commonDict.ar, ...ar }, en: { ...commonDict.en, ...en } };

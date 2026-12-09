@@ -16,6 +16,19 @@ describe('Http', () => {
     await expect(http.get('/x')).resolves.toEqual({ ok: true });
   });
 
+  it('calls fetch without binding it to the client (browsers reject window.fetch with another `this`)', async () => {
+    const original = globalThis.fetch;
+    const seen: unknown[] = [];
+    globalThis.fetch = function (this: unknown) { seen.push(this); return Promise.resolve(json(200, { data: 1 })); } as unknown as typeof fetch;
+    try {
+      const http = new Http({ baseUrl: 'http://api/api/v1', tokens: new MemoryTokenStore() });
+      await expect(http.get('/x', undefined, { auth: false, salon: false })).resolves.toBe(1);
+      expect(seen[0]).toBeUndefined();
+    } finally {
+      globalThis.fetch = original;
+    }
+  });
+
   it('maps error bodies to ApiError with the server code', async () => {
     const http = new Http({ baseUrl: '', tokens: new MemoryTokenStore(), fetchImpl: (async () => json(409, { error: { code: 'SLOT_UNAVAILABLE', message: 'taken', request_id: 'req-1' } })) as typeof fetch });
     const err = await http.post('/b', {}).catch((e) => e);

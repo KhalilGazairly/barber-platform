@@ -57,6 +57,14 @@ describe('Customers & CRM (integration)', () => {
     const noName = await t.http().post('/api/v1/customer/auth/verify-otp').send({ salon_id: A.salonId, phone, code: lastOtp(t, phone) });
     expect(noName.status).toBe(422);
     expect(noName.body.error.code).toBe('NAME_REQUIRED');
+    // a wrong code never reveals whether the phone is a customer
+    const wrong = await t.http().post('/api/v1/customer/auth/verify-otp').send({ salon_id: A.salonId, phone, code: lastOtp(t, phone) === '000000' ? '111111' : '000000' });
+    expect(wrong.body.error.code).toBe('OTP_INVALID');
+    // the same code still works once the name is supplied, and is then consumed
+    const named = await t.http().post('/api/v1/customer/auth/verify-otp').send({ salon_id: A.salonId, phone, code: lastOtp(t, phone), full_name: 'Nour' }).expect(200);
+    expect(named.body.data).toMatchObject({ is_new: true, customer: { full_name: 'Nour' } });
+    const replay = await t.http().post('/api/v1/customer/auth/verify-otp').send({ salon_id: A.salonId, phone, code: lastOtp(t, phone), full_name: 'Nour' });
+    expect(replay.status).toBe(422);
 
     const c = await customerLogin(t, A.salonId);
     const me = await c.auth(t.http().get('/api/v1/customer/me')).expect(200);

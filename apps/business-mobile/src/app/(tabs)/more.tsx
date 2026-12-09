@@ -1,0 +1,55 @@
+import { router } from 'expo-router';
+import { useQuery } from '@tanstack/react-query';
+import { PERMISSIONS } from '@barber/shared-types';
+import { Button, Card, Chip, Row, Screen, Section, StatusBadge, Text, formatMoney, formatTime, useI18n } from '@barber/mobile-core';
+import { api } from '../../lib/api';
+import { useSession } from '../../lib/session';
+import { useBranches } from '../../lib/use-catalog';
+
+export default function More() {
+  const { t, lang, setLang } = useI18n();
+  const s = useSession();
+  const branches = useBranches();
+  const recent = useQuery({
+    queryKey: ['invoices', 'recent', s.branchId],
+    queryFn: () => api.pos.list({ branch_id: s.branchId!, page: 1, page_size: 10 }),
+    enabled: s.can(PERMISSIONS.POS_READ),
+  });
+
+  return (
+    <Screen>
+      <Section title={t('more.salon')}>
+        <Text bold>{s.membership?.salon_name}</Text>
+        <Text muted>{s.user?.full_name} · {s.membership?.role}</Text>
+        {s.memberships.length > 1 ? <Button variant="ghost" title={t('login.pickSalon')} onPress={async () => { await s.selectSalon(''); router.replace('/select'); }} /> : null}
+      </Section>
+      {!s.membership?.branch_id && (branches.data?.length ?? 0) > 1 ? (
+        <Section title={t('branch.title')}>
+          <Row wrap>
+            {branches.data!.filter((b) => b.is_active).map((b) => <Chip key={b.id} label={b.name} selected={b.id === s.branchId} onPress={() => s.selectBranch(b.id)} />)}
+          </Row>
+        </Section>
+      ) : null}
+      <Section title={t('more.language')}>
+        <Row>
+          <Chip label="العربية" selected={lang === 'ar'} onPress={() => setLang('ar')} />
+          <Chip label="English" selected={lang === 'en'} onPress={() => setLang('en')} />
+        </Row>
+      </Section>
+      {recent.data?.items.length ? (
+        <Section title={t('more.recent')}>
+          {recent.data.items.map((i) => (
+            <Card key={i.id} onPress={() => router.push(`/invoice/${i.id}`)}>
+              <Row style={{ justifyContent: 'space-between' }}>
+                <Text bold>{i.invoice_number ?? '—'} · {formatMoney(i.total, lang)}</Text>
+                <StatusBadge status={i.status} />
+              </Row>
+              <Text muted>{i.customer?.full_name ?? t('inv.walkIn')} · {formatTime(i.created_at, lang)}</Text>
+            </Card>
+          ))}
+        </Section>
+      ) : null}
+      <Button variant="danger" title={t('common.signOut')} onPress={async () => { await s.signOut(); router.replace('/login'); }} />
+    </Screen>
+  );
+}

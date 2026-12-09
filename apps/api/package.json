@@ -10,10 +10,11 @@
     "prisma:generate": "prisma generate",
     "db:migrate": "node scripts/with-env.js MIGRATION_DATABASE_URL prisma migrate deploy",
     "db:pull": "node scripts/with-env.js MIGRATION_DATABASE_URL prisma db pull && prisma generate",
-    "db:seed": "node -r ts-node/register/transpile-only scripts/seed-dev.ts",
+    "db:seed": "node scripts/with-env.js DATABASE_URL ts-node --transpile-only scripts/seed-dev.ts",
     "db:test:reset": "node scripts/reset-test-db.js",
     "test": "pnpm run db:test:reset && jest --runInBand",
-    "test:unit": "jest --runInBand --selectProjects unit"
+    "test:unit": "jest --runInBand --selectProjects unit",
+    "admin:create": "node scripts/with-env.js DATABASE_URL ts-node --transpile-only scripts/create-super-admin.ts"
   },
   "dependencies": {
     "@barber/configuration": "workspace:*",
