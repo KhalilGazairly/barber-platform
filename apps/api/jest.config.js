@@ -5,6 +5,7 @@ const base = {
   moduleNameMapper: { '^@barber/(.*)$': '<rootDir>/../../packages/$1/src' },
 };
 module.exports = {
+  testTimeout: 30000,
   projects: [
     { ...base, displayName: 'unit', testMatch: ['<rootDir>/src/**/*.spec.ts'] },
     {
@@ -12,7 +13,6 @@ module.exports = {
       displayName: 'integration',
       testMatch: ['<rootDir>/test/**/*.e2e-spec.ts'],
       setupFiles: ['<rootDir>/test/setup-env.ts'],
-      testTimeout: 30000,
     },
   ],
 };

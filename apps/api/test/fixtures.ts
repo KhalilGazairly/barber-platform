@@ -42,3 +42,12 @@ export async function customerLogin(t: TestCtx, salonId: string, phone = nextPho
   const token = res.body.data.tokens.access_token as string;
   return { phone, token, customerId: res.body.data.customer.id as string, refresh: res.body.data.tokens.refresh_token as string, auth: (r: import('supertest').Test) => r.set('Authorization', `Bearer ${token}`) };
 }
+
+/** Opens the branch and both barbers around the clock so "working now" holds whenever tests run. */
+export async function openAllDay(t: TestCtx, s: Shop) {
+  const hours = Array.from({ length: 7 }, (_, d) => ({ day_of_week: d, start_minute: 0, end_minute: 1440 }));
+  await s.auth(t.http().patch(`/api/v1/branches/${s.branchId}`)).send({ working_hours: hours }).expect(200);
+  for (const id of [s.barber1, s.barber2]) {
+    await s.auth(t.http().put(`/api/v1/staff/${id}/working-hours`)).send({ working_hours: hours }).expect(200);
+  }
+}

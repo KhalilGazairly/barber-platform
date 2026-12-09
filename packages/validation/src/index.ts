@@ -7,3 +7,7 @@ export * from './staff';
 export * from './services';
 export * from './customers';
 export * from './appointments';
+export * from './queue';
+export * from './pos';
+export * from './commissions';
+export * from './loyalty';

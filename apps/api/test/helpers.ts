@@ -90,3 +90,12 @@ export const bearer = (token: string, salonId?: string) => (req: request.Test) =
   if (salonId) req.set('X-Salon-Id', salonId);
   return req;
 };
+
+/** Runs test queries with a salon RLS context (the test client connects as the app role). */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function asSalon<T>(t: TestCtx, salonId: string, fn: (tx: any) => Promise<T>): Promise<T> {
+  return t.prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT set_config('app.salon_id', ${salonId}, true)`;
+    return fn(tx);
+  });
+}

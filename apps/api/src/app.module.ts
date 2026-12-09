@@ -16,6 +16,7 @@ import { SaasModule } from './modules/saas/saas.module';
 import { SalonsModule } from './modules/salons/salons.module';
 import { AppointmentsModule } from './modules/appointments/appointments.module';
 import { CustomerPortalModule } from './modules/customer-portal/customer-portal.module';
+import { QueueModule } from './modules/queue/queue.module';
 import { CustomersModule } from './modules/customers/customers.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { SchedulingModule } from './modules/scheduling/scheduling.module';
@@ -44,6 +45,7 @@ import { StaffModule } from './modules/staff/staff.module';
     CustomersModule,
     AppointmentsModule,
     CustomerPortalModule,
+    QueueModule,
   ],
   controllers: [HealthController],
   providers: [
