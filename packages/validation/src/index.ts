@@ -3,3 +3,7 @@ export * from './common';
 export * from './auth';
 export * from './salon';
 export * from './platform';
+export * from './staff';
+export * from './services';
+export * from './customers';
+export * from './appointments';

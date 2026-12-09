@@ -56,5 +56,5 @@ export class TenantDb {
 
 /** Serialises concurrent work on the same key inside the current transaction. */
 export async function advisoryXactLock(tx: Tx, namespace: string, key: string): Promise<void> {
-  await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${namespace}), hashtext(${key}))`;
+  await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${namespace}), hashtext(${key}))::text`;
 }

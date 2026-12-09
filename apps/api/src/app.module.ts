@@ -14,6 +14,13 @@ import { MessagingModule } from './modules/messaging/messaging.module';
 import { PlatformAdminModule } from './modules/platform-admin/platform-admin.module';
 import { SaasModule } from './modules/saas/saas.module';
 import { SalonsModule } from './modules/salons/salons.module';
+import { AppointmentsModule } from './modules/appointments/appointments.module';
+import { CustomerPortalModule } from './modules/customer-portal/customer-portal.module';
+import { CustomersModule } from './modules/customers/customers.module';
+import { NotificationsModule } from './modules/notifications/notifications.module';
+import { SchedulingModule } from './modules/scheduling/scheduling.module';
+import { ServicesModule } from './modules/services/services.module';
+import { StaffModule } from './modules/staff/staff.module';
 
 @Module({
   imports: [
@@ -30,6 +37,13 @@ import { SalonsModule } from './modules/salons/salons.module';
     SalonsModule,
     BranchesModule,
     PlatformAdminModule,
+    NotificationsModule,
+    SchedulingModule,
+    StaffModule,
+    ServicesModule,
+    CustomersModule,
+    AppointmentsModule,
+    CustomerPortalModule,
   ],
   controllers: [HealthController],
   providers: [
