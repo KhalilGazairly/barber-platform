@@ -1,6 +1,14 @@
 import { commonDict, Dict, Lang } from '@barber/mobile-core';
 
 const ar: Dict = {
+  'home.reviews': '{avg} من ٥ · {count} تقييم', 'home.morning': 'صباح الخير', 'home.evening': 'مساء الخير', 'home.bookHint': 'اختر الخدمة والحلاق والوقت',
+  'home.queueHint': 'خد دورك من مكانك', 'home.barbers': 'الحلاقين', 'home.pointsLeft': 'باقي {n} نقطة على {reward}', 'home.points': 'رصيدك {n} نقطة',
+  'home.allRewards': 'كل المكافآت متاحة لك', 'home.noUpcoming': 'مفيش مواعيد قادمة', 'home.withBarber': 'احجز مع {name}',
+  'book.doneTitle': 'تم الحجز', 'book.doneBody': 'نشوفك {date} الساعة {time}', 'book.pickServiceFirst': 'اختر خدمة لتظهر المواعيد',
+  'queue.yourTicket': 'تذكرتك', 'queue.you': 'أنت', 'queue.chair': 'الكرسي', 'queue.notInQueue': 'انتظر دورك من غير ما تستنى في المحل',
+  'bookings.emptyUpcoming': 'مفيش حجوزات قادمة', 'bookings.emptyPast': 'لسه مفيش زيارات سابقة', 'bookings.emptyHint': 'احجز موعدك في أقل من دقيقة',
+  'loyalty.next': 'المكافأة القادمة', 'loyalty.redeemed': 'تم الاستبدال', 'loyalty.inactiveHint': 'لما الصالون يفعّل النقاط هتكسب نقاط مع كل زيارة',
+  'login.tagline': 'احجز موعدك وتابع دورك في الطابور',
   'app.name': 'حلاقي',
   'tab.home': 'الرئيسية', 'tab.explore': 'استكشف', 'tab.bookings': 'حجوزاتي', 'tab.loyalty': 'النقاط', 'tab.profile': 'حسابي',
   'salons.title': 'اختر الصالون', 'salons.search': 'ابحث باسم الصالون', 'salons.select': 'اختيار',
@@ -25,6 +33,14 @@ const ar: Dict = {
 };
 
 const en: Dict = {
+  'home.reviews': '{avg} of 5 · {count} reviews', 'home.morning': 'Good morning', 'home.evening': 'Good evening', 'home.bookHint': 'Pick a service, barber and time',
+  'home.queueHint': 'Get in line from where you are', 'home.barbers': 'Barbers', 'home.pointsLeft': '{n} points to {reward}', 'home.points': '{n} points',
+  'home.allRewards': 'Every reward is within reach', 'home.noUpcoming': 'No upcoming appointments', 'home.withBarber': 'Book with {name}',
+  'book.doneTitle': 'Booked', 'book.doneBody': 'See you {date} at {time}', 'book.pickServiceFirst': 'Pick a service to see free times',
+  'queue.yourTicket': 'Your ticket', 'queue.you': 'You', 'queue.chair': 'Chair', 'queue.notInQueue': 'Wait for your turn without waiting in the shop',
+  'bookings.emptyUpcoming': 'No upcoming bookings', 'bookings.emptyPast': 'No past visits yet', 'bookings.emptyHint': 'Booking takes less than a minute',
+  'loyalty.next': 'Next reward', 'loyalty.redeemed': 'Redeemed', 'loyalty.inactiveHint': 'Once the salon turns on points, every visit earns you some',
+  'login.tagline': 'Book your appointment and follow your place in the queue',
   'app.name': 'Barberly',
   'tab.home': 'Home', 'tab.explore': 'Explore', 'tab.bookings': 'Bookings', 'tab.loyalty': 'Loyalty', 'tab.profile': 'Profile',
   'salons.title': 'Choose your salon', 'salons.search': 'Search salons', 'salons.select': 'Select',

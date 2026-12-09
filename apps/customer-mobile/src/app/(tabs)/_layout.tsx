@@ -2,6 +2,7 @@ import type { ColorValue } from 'react-native';
 import { Redirect, Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { palette } from '@barber/design-system';
 import { Loading, font, useI18n, useTheme } from '@barber/mobile-core';
 import { useSession } from '../../lib/session';
 
@@ -20,7 +21,11 @@ export default function TabsLayout() {
     <Tabs screenOptions={{ tabBarActiveTintColor: theme.colors.primary, headerTitleAlign: 'center', headerTitleStyle: font('bold'), tabBarLabelStyle: { ...font('medium'), fontSize: 11, lineHeight: 16 },
       // Cairo's Arabic glyphs are taller than the system font: give the label room under the icon.
       tabBarStyle: { height: 64 + insets.bottom, paddingTop: 2, paddingBottom: insets.bottom + 4 } }}>
-      <Tabs.Screen name="index" options={{ title: t('tab.home'), headerTitle: s.salonName ?? '', tabBarIcon: tab('home-outline') }} />
+      <Tabs.Screen name="index" options={{
+        title: t('tab.home'), headerTitle: '', tabBarIcon: tab('home-outline'),
+        // the home hero is ink, so its header is too
+        headerStyle: { backgroundColor: palette.ink }, headerShadowVisible: false, headerTintColor: palette.paper,
+      }} />
       <Tabs.Screen name="explore" options={{ title: t('tab.explore'), tabBarIcon: tab('cut-outline') }} />
       <Tabs.Screen name="bookings" options={{ title: t('tab.bookings'), tabBarIcon: tab('calendar-outline') }} />
       <Tabs.Screen name="loyalty" options={{ title: t('tab.loyalty'), tabBarIcon: tab('gift-outline') }} />

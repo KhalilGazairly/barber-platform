@@ -15,6 +15,8 @@ export const palette = {
   brass: '#C8A15A', // primary accent – barber brass
   brassDark: '#A9843F',
   brassLight: '#E9D3A4',
+  oxblood: '#7A2E2E', // barber-pole stripe and leather-chair red
+  oxbloodLight: '#F3E3E1',
   success: '#2F9E6B',
   warning: '#D99A1E',
   danger: '#D2483F',

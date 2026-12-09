@@ -107,6 +107,7 @@ and invalid-token revocation.
 
 * **Expo Router** apps, TanStack Query for server state, React Hook Form + Zod (shared schemas) for forms.
 * Arabic is the default language with RTL; English is secondary. Money in EGP, times in Africa/Cairo.
+* Visual kit (`packages/mobile-core/src/ui/brand.tsx`, `motion.tsx`): a barber pole that spins as the loading indicator, pole-stripe bands, photo-or-initial avatars, press-scale feedback with haptics, and empty states with a next action. Motion respects the OS reduced-motion setting.
 * Typography uses the Cairo font in every app (Arabic and Latin): the mobile apps bundle the 400/600/700 faces through `@expo-google-fonts/cairo`, the admin dashboard self-hosts them through `@fontsource/cairo` (no external font CDN).
 * Tokens live in the OS keychain (expo-secure-store). The admin dashboard keeps the access token in
   memory and the refresh token in `sessionStorage`.

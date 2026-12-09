@@ -1,5 +1,5 @@
-import { createContext, createElement, ReactNode, useCallback, useContext, useMemo, useState } from 'react';
-import { I18nManager } from 'react-native';
+import { createContext, createElement, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { I18nManager, Platform } from 'react-native';
 import type { Lang } from './format';
 
 export type Dict = Record<string, string>;
@@ -26,6 +26,13 @@ export function I18nProvider({ dicts, initial = 'ar', onChange, children }: { di
     }
     onChange?.(l);
   }, [onChange]);
+  // On the web, rows only mirror when the document itself is right-to-left.
+  useEffect(() => {
+    if (Platform.OS === 'web' && typeof document !== 'undefined') {
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      document.documentElement.lang = lang;
+    }
+  }, [lang]);
   const value = useMemo<I18n>(() => ({
     lang, rtl: lang === 'ar', setLang,
     t: (key, vars) => interpolate(dicts[lang][key] ?? dicts.ar[key] ?? key, vars),

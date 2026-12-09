@@ -1,14 +1,22 @@
 import { useState } from 'react';
-import { Alert } from 'react-native';
+import { Alert, View } from 'react-native';
+import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
+import { Ionicons } from '@expo/vector-icons';
+import { palette } from '@barber/design-system';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Button, Card, Chip, ErrorView, Input, Loading, Row, Screen, Section, StatusBadge, Text, errorMessage, formatDate, formatMoney, formatTime, useI18n } from '@barber/mobile-core';
+import {
+  Avatar, Button, Card, ErrorView, Input, Loading, PressableScale, Row, Screen, Section, StatusBadge, StripeBand, Text,
+  errorMessage, formatDate, formatMoney, formatTime, haptic, useI18n, useTheme,
+} from '@barber/mobile-core';
+import { DateTile } from '../../components/visit';
 import { api } from '../../lib/api';
 import { useSalonProfile } from '../../lib/use-salon';
 
 export default function AppointmentDetails() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, booked } = useLocalSearchParams<{ id: string; booked?: string }>();
   const { t, lang } = useI18n();
+  const theme = useTheme();
   const qc = useQueryClient();
   const salon = useSalonProfile();
   const q = useQuery({ queryKey: ['appointment', id], queryFn: () => api.booking.get(id) });
@@ -19,7 +27,7 @@ export default function AppointmentDetails() {
   const cancel = useMutation({ mutationFn: () => api.booking.cancel(id), onSuccess: invalidate, onError: (e) => Alert.alert(errorMessage(e, t)) });
   const review = useMutation({
     mutationFn: () => api.booking.review(id, { rating, comment: comment.trim() || undefined }),
-    onSuccess: () => { Alert.alert(t('appt.reviewSent')); router.back(); },
+    onSuccess: () => { haptic.success(); Alert.alert(t('appt.reviewSent')); router.back(); },
     onError: (e) => Alert.alert(errorMessage(e, t)),
   });
 
@@ -31,13 +39,36 @@ export default function AppointmentDetails() {
 
   return (
     <Screen>
+      {booked ? (
+        // the confirmation moment: the check pops in once, right after booking
+        <Animated.View entering={FadeIn.duration(250)} style={{ backgroundColor: palette.ink, borderRadius: theme.radius.lg, overflow: 'hidden' }}>
+          <View style={{ alignItems: 'center', padding: theme.spacing.xl, gap: theme.spacing.sm }}>
+            <Animated.View entering={ZoomIn.springify().damping(12).delay(120)}
+              style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: palette.brass, alignItems: 'center', justifyContent: 'center' }}>
+              <Ionicons name="checkmark" size={44} color={palette.ink} />
+            </Animated.View>
+            <Text variant="headline" color={palette.paper} testID="booked">{t('book.doneTitle')}</Text>
+            <Text color={palette.brassLight} style={{ textAlign: 'center' }}>
+              {t('book.doneBody', { date: formatDate(a.starts_at, lang), time: formatTime(a.starts_at, lang) })}
+            </Text>
+          </View>
+          <StripeBand height={10} />
+        </Animated.View>
+      ) : null}
       <Card>
-        <Row style={{ justifyContent: 'space-between' }}>
-          <Text variant="title">{formatTime(a.starts_at, lang)}</Text>
+        <Row style={{ gap: theme.spacing.md, alignItems: 'flex-start' }}>
+          <DateTile iso={a.starts_at} size={64} />
+          <View style={{ flex: 1, gap: 4 }}>
+            <Text variant="title">{formatTime(a.starts_at, lang)}</Text>
+            <Text muted>{formatDate(a.starts_at, lang)}</Text>
+            {a.branch ? <Text variant="caption" muted>{a.branch.name}</Text> : null}
+          </View>
           <StatusBadge status={a.status} />
         </Row>
-        <Text>{formatDate(a.starts_at, lang)}</Text>
-        <Text muted>{t('appt.with', { name: a.staff.display_name })}{a.branch ? ` · ${a.branch.name}` : ''}</Text>
+        <Row style={{ gap: theme.spacing.sm, marginTop: theme.spacing.sm }}>
+          <Avatar name={a.staff.display_name} uri={a.staff.photo_url} size={36} />
+          <Text>{t('appt.with', { name: a.staff.display_name })}</Text>
+        </Row>
       </Card>
       <Card>
         {a.items.map((i) => (
@@ -65,7 +96,13 @@ export default function AppointmentDetails() {
 
       {a.status === 'completed' ? (
         <Section title={t('appt.review')}>
-          <Row>{[1, 2, 3, 4, 5].map((n) => <Chip key={n} label={'★'.repeat(n)} selected={rating === n} onPress={() => setRating(n)} />)}</Row>
+          <Row style={{ gap: theme.spacing.sm }}>
+            {[1, 2, 3, 4, 5].map((n) => (
+              <PressableScale key={n} scaleTo={0.8} accessibilityRole="button" accessibilityLabel={`${n}`} accessibilityState={{ selected: rating === n }} onPress={() => setRating(n)}>
+                <Ionicons name={n <= rating ? 'star' : 'star-outline'} size={36} color={n <= rating ? palette.brass : theme.colors.border} />
+              </PressableScale>
+            ))}
+          </Row>
           <Input label={t('appt.comment')} value={comment} onChangeText={setComment} maxLength={1000} multiline />
           <Button title={t('common.save')} disabled={!rating} loading={review.isPending} onPress={() => review.mutate()} />
         </Section>

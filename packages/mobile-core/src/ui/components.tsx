@@ -1,12 +1,14 @@
 import { ReactNode } from 'react';
 import {
-  ActivityIndicator, Pressable, ScrollView, StyleProp, Text as RNText, TextInput, TextInputProps, TextStyle, View, ViewStyle,
+  ActivityIndicator, ScrollView, StyleProp, Text as RNText, TextInput, TextInputProps, TextStyle, View, ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { statusTone, toneColor } from '@barber/design-system';
 import { useI18n } from '../i18n';
 import { useTheme } from './theme';
 import { font } from './fonts';
+import { PressableScale } from './motion';
+import { BarberPole, EmptyState } from './brand';
 
 type Variant = 'display' | 'headline' | 'title' | 'bodyLg' | 'body' | 'caption';
 
@@ -48,9 +50,9 @@ export function Card({ children, onPress, style, selected }: { children: ReactNo
   };
   if (!onPress) return <View style={[base, style]}>{children}</View>;
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [base, { opacity: pressed ? 0.85 : 1 }, style]}>
+    <PressableScale accessibilityRole="button" onPress={onPress} style={[base, style]}>
       {children}
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -62,16 +64,16 @@ export function Button({ title, onPress, variant = 'primary', loading, disabled,
   const fg = variant === 'primary' ? t.colors.primaryText : variant === 'danger' ? '#fff' : t.colors.text;
   const off = disabled || loading;
   return (
-    <Pressable
+    <PressableScale
       testID={testID} accessibilityRole="button" accessibilityState={{ disabled: !!off, busy: !!loading }} disabled={off} onPress={onPress}
-      style={({ pressed }) => ({
+      style={{
         backgroundColor: bg, borderRadius: t.radius.md, paddingVertical: t.spacing.md, paddingHorizontal: t.spacing.lg,
-        alignItems: 'center', justifyContent: 'center', minHeight: 48, opacity: off ? 0.5 : pressed ? 0.85 : 1,
+        alignItems: 'center', justifyContent: 'center', minHeight: 48, opacity: off ? 0.5 : 1,
         borderWidth: variant === 'ghost' ? 1 : 0, borderColor: t.colors.border,
-      })}
+      }}
     >
       {loading ? <ActivityIndicator color={fg} /> : <RNText style={{ color: fg, fontSize: t.type.size.bodyLg, ...font('bold') }}>{title}</RNText>}
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -98,15 +100,15 @@ export function Input({ label, error, ...props }: TextInputProps & { label: stri
 export function Chip({ label, selected, onPress }: { label: string; selected?: boolean; onPress?: () => void }) {
   const t = useTheme();
   return (
-    <Pressable
-      accessibilityRole="button" accessibilityState={{ selected: !!selected }} onPress={onPress}
+    <PressableScale
+      accessibilityRole="button" accessibilityState={{ selected: !!selected }} onPress={onPress} scaleTo={0.94}
       style={{
         paddingVertical: t.spacing.sm, paddingHorizontal: t.spacing.md, borderRadius: t.radius.pill, borderWidth: 1,
         borderColor: selected ? t.colors.primary : t.colors.border, backgroundColor: selected ? t.colors.primary : t.colors.surface,
       }}
     >
       <RNText style={{ color: selected ? t.colors.primaryText : t.colors.text, ...font('medium') }}>{label}</RNText>
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -128,7 +130,7 @@ export function Row({ children, style, wrap }: { children: ReactNode; style?: St
 
 export function Loading() {
   const t = useTheme();
-  return <View style={{ padding: t.spacing.xxl, alignItems: 'center' }}><ActivityIndicator color={t.colors.primary} /></View>;
+  return <View accessibilityLabel="loading" style={{ padding: t.spacing.xxl, alignItems: 'center' }}><BarberPole height={44} /></View>;
 }
 
 export function ErrorView({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
@@ -146,9 +148,8 @@ export function ErrorView({ error, onRetry }: { error: unknown; onRetry?: () => 
 }
 
 export function Empty({ text }: { text?: string }) {
-  const t = useTheme();
   const { t: tr } = useI18n();
-  return <View style={{ padding: t.spacing.xxl, alignItems: 'center' }}><Text muted>{text ?? tr('common.empty')}</Text></View>;
+  return <EmptyState icon="cut-outline" title={text ?? tr('common.empty')} />;
 }
 
 export function Section({ title, children, action }: { title: string; children: ReactNode; action?: ReactNode }) {

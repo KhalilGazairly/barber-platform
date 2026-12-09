@@ -70,6 +70,11 @@ async function main() {
   }
   ok(await auth(http().patch('/api/v1/salons/current/settings')).send({ allow_online_booking: true }), 'settings');
 
+  // A loyalty program: 10 points per visit, two rewards.
+  ok(await auth(http().put('/api/v1/loyalty/program')).send({ is_active: true, earn_type: 'per_visit', points_per_visit: 10 }), 'loyalty program');
+  ok(await auth(http().post('/api/v1/loyalty/rewards')).send({ name_ar: 'تهذيب ذقن مجاناً', name_en: 'Free beard trim', reward_type: 'free_service', service_id: services['Beard trim'], points_cost: 50 }), 'reward 1');
+  ok(await auth(http().post('/api/v1/loyalty/rewards')).send({ name_ar: 'خصم ٢٠٪', name_en: '20% off', reward_type: 'discount_percent', discount_value: '20', points_cost: 120 }), 'reward 2');
+
   console.log('Seeded demo salon');
   console.log(`  salon_id: ${salonId}`);
   console.log(`  owner:    ${phone}`);
