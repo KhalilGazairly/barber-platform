@@ -1,0 +1,2011 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model appointment_items {
+  id                        String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id                  String          @db.Uuid
+  appointment_id            String          @db.Uuid
+  service_id                String          @db.Uuid
+  sequence                  Int             @db.SmallInt
+  service_name_ar_snapshot  String
+  service_name_en_snapshot  String?
+  price_snapshot            Decimal         @db.Decimal(12, 2)
+  duration_minutes_snapshot Int
+  buffer_minutes_snapshot   Int             @default(0)
+  starts_at                 DateTime        @db.Timestamptz(6)
+  ends_at                   DateTime        @db.Timestamptz(6)
+  created_at                DateTime        @default(now()) @db.Timestamptz(6)
+  appointments              appointments    @relation(fields: [salon_id, appointment_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  salons                    salons          @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  services                  services        @relation(fields: [salon_id, service_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  invoice_items             invoice_items[]
+
+  @@unique([appointment_id, sequence])
+  @@unique([salon_id, id])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model appointment_reschedule_history {
+  id                                                                String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id                                                          String       @db.Uuid
+  appointment_id                                                    String       @db.Uuid
+  old_starts_at                                                     DateTime     @db.Timestamptz(6)
+  old_ends_at                                                       DateTime     @db.Timestamptz(6)
+  old_staff_id                                                      String       @db.Uuid
+  new_starts_at                                                     DateTime     @db.Timestamptz(6)
+  new_ends_at                                                       DateTime     @db.Timestamptz(6)
+  new_staff_id                                                      String       @db.Uuid
+  actor_type                                                        actor_type
+  changed_by_user_id                                                String?      @db.Uuid
+  changed_by_customer_id                                            String?      @db.Uuid
+  reason                                                            String?
+  created_at                                                        DateTime     @default(now()) @db.Timestamptz(6)
+  customers                                                         customers?   @relation(fields: [salon_id, changed_by_customer_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction, map: "appointment_reschedule_histor_salon_id_changed_by_customer_fkey")
+  users                                                             users?       @relation(fields: [changed_by_user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  appointments                                                      appointments @relation(fields: [salon_id, appointment_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  salons                                                            salons       @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  staff_appointment_reschedule_history_salon_id_new_staff_idTostaff staff        @relation("appointment_reschedule_history_salon_id_new_staff_idTostaff", fields: [salon_id, new_staff_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  staff_appointment_reschedule_history_salon_id_old_staff_idTostaff staff        @relation("appointment_reschedule_history_salon_id_old_staff_idTostaff", fields: [salon_id, old_staff_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model appointment_status_history {
+  id                     String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id               String              @db.Uuid
+  appointment_id         String              @db.Uuid
+  from_status            appointment_status?
+  to_status              appointment_status
+  actor_type             actor_type
+  changed_by_user_id     String?             @db.Uuid
+  changed_by_customer_id String?             @db.Uuid
+  reason                 String?
+  created_at             DateTime            @default(now()) @db.Timestamptz(6)
+  users                  users?              @relation(fields: [changed_by_user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  appointments           appointments        @relation(fields: [salon_id, appointment_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  customers              customers?          @relation(fields: [salon_id, changed_by_customer_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  salons                 salons              @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([salon_id, appointment_id, created_at], map: "idx_appt_status_hist")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This table contains exclusion constraints and requires additional setup for migrations. Visit https://pris.ly/d/exclusion-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model appointments {
+  id                                                                String                           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id                                                          String                           @db.Uuid
+  branch_id                                                         String                           @db.Uuid
+  customer_id                                                       String                           @db.Uuid
+  staff_id                                                          String                           @db.Uuid
+  status                                                            appointment_status               @default(pending)
+  source                                                            booking_source
+  starts_at                                                         DateTime                         @db.Timestamptz(6)
+  ends_at                                                           DateTime                         @db.Timestamptz(6)
+  blocked_until                                                     DateTime                         @db.Timestamptz(6)
+  time_range                                                        Unsupported("tstzrange")?        @default(dbgenerated("tstzrange(starts_at, blocked_until, '[)'::text)"))
+  total_duration_minutes                                            Int
+  subtotal                                                          Decimal                          @db.Decimal(12, 2)
+  currency                                                          String                           @default("EGP") @db.Char(3)
+  customer_note                                                     String?
+  internal_note                                                     String?
+  confirmed_at                                                      DateTime?                        @db.Timestamptz(6)
+  checked_in_at                                                     DateTime?                        @db.Timestamptz(6)
+  started_at                                                        DateTime?                        @db.Timestamptz(6)
+  completed_at                                                      DateTime?                        @db.Timestamptz(6)
+  cancelled_at                                                      DateTime?                        @db.Timestamptz(6)
+  cancelled_by                                                      actor_type?
+  cancellation_reason                                               String?
+  no_show_at                                                        DateTime?                        @db.Timestamptz(6)
+  created_by_user_id                                                String?                          @db.Uuid
+  created_by_customer_id                                            String?                          @db.Uuid
+  queue_entry_id                                                    String?                          @db.Uuid
+  created_at                                                        DateTime                         @default(now()) @db.Timestamptz(6)
+  updated_at                                                        DateTime                         @default(now()) @db.Timestamptz(6)
+  appointment_items                                                 appointment_items[]
+  appointment_reschedule_history                                    appointment_reschedule_history[]
+  appointment_status_history                                        appointment_status_history[]
+  users                                                             users?                           @relation(fields: [created_by_user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  branches                                                          branches                         @relation(fields: [salon_id, branch_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  customers_appointments_salon_id_created_by_customer_idTocustomers customers?                       @relation("appointments_salon_id_created_by_customer_idTocustomers", fields: [salon_id, created_by_customer_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  customers_appointments_salon_id_customer_idTocustomers            customers                        @relation("appointments_salon_id_customer_idTocustomers", fields: [salon_id, customer_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  salons                                                            salons                           @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  queue_entries_appointments_salon_id_queue_entry_idToqueue_entries queue_entries?                   @relation("appointments_salon_id_queue_entry_idToqueue_entries", fields: [salon_id, queue_entry_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  staff                                                             staff                            @relation(fields: [salon_id, staff_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  invoices                                                          invoices[]
+  membership_usage                                                  membership_usage[]
+  queue_entries_queue_entries_salon_id_appointment_idToappointments queue_entries[]                  @relation("queue_entries_salon_id_appointment_idToappointments")
+  reviews                                                           reviews?
+
+  @@unique([salon_id, id])
+  @@index([salon_id, branch_id, starts_at], map: "idx_appointments_branch_start")
+  @@index([salon_id, customer_id, starts_at(sort: Desc)], map: "idx_appointments_customer")
+  @@index([salon_id, staff_id, starts_at], map: "idx_appointments_staff_start")
+  @@index([salon_id, status, starts_at], map: "idx_appointments_status")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model audit_logs {
+  id                String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id          String     @db.Uuid
+  actor_type        actor_type
+  actor_user_id     String?    @db.Uuid
+  actor_customer_id String?    @db.Uuid
+  action            String
+  entity_type       String
+  entity_id         String?    @db.Uuid
+  before_data       Json?
+  after_data        Json?
+  ip_address        String?    @db.Inet
+  user_agent        String?
+  request_id        String?
+  created_at        DateTime   @default(now()) @db.Timestamptz(6)
+  users             users?     @relation(fields: [actor_user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  salons            salons     @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([salon_id, entity_type, entity_id], map: "idx_audit_logs_entity")
+  @@index([salon_id, created_at(sort: Desc)], map: "idx_audit_logs_salon")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model booking_holds {
+  id          String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id    String     @db.Uuid
+  branch_id   String     @db.Uuid
+  staff_id    String     @db.Uuid
+  customer_id String?    @db.Uuid
+  starts_at   DateTime   @db.Timestamptz(6)
+  ends_at     DateTime   @db.Timestamptz(6)
+  hold_token  String     @unique
+  expires_at  DateTime   @db.Timestamptz(6)
+  created_at  DateTime   @default(now()) @db.Timestamptz(6)
+  branches    branches   @relation(fields: [salon_id, branch_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  customers   customers? @relation(fields: [salon_id, customer_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  salons      salons     @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  staff       staff      @relation(fields: [salon_id, staff_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([expires_at], map: "idx_booking_holds_expiry")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model branch_inventory {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id         String   @db.Uuid
+  branch_id        String   @db.Uuid
+  product_id       String   @db.Uuid
+  quantity_on_hand Decimal  @default(0) @db.Decimal(12, 2)
+  reorder_level    Decimal  @default(0) @db.Decimal(12, 2)
+  updated_at       DateTime @default(now()) @db.Timestamptz(6)
+  branches         branches @relation(fields: [salon_id, branch_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  salons           salons   @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  products         products @relation(fields: [salon_id, product_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([branch_id, product_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model branch_services {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id         String   @db.Uuid
+  branch_id        String   @db.Uuid
+  service_id       String   @db.Uuid
+  price            Decimal? @db.Decimal(12, 2)
+  duration_minutes Int?
+  is_available     Boolean  @default(true)
+  created_at       DateTime @default(now()) @db.Timestamptz(6)
+  updated_at       DateTime @default(now()) @db.Timestamptz(6)
+  branches         branches @relation(fields: [salon_id, branch_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  salons           salons   @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  services         services @relation(fields: [salon_id, service_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([branch_id, service_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This table contains exclusion constraints and requires additional setup for migrations. Visit https://pris.ly/d/exclusion-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model branch_working_hours {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id     String   @db.Uuid
+  branch_id    String   @db.Uuid
+  day_of_week  Int      @db.SmallInt
+  start_minute Int      @db.SmallInt
+  end_minute   Int      @db.SmallInt
+  created_at   DateTime @default(now()) @db.Timestamptz(6)
+  branches     branches @relation(fields: [salon_id, branch_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  salons       salons   @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model branches {
+  id                      String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id                String                    @db.Uuid
+  name                    String
+  phone_normalized        String?
+  address_line            String?
+  city                    String?
+  governorate             String?
+  latitude                Decimal?                  @db.Decimal(9, 6)
+  longitude               Decimal?                  @db.Decimal(9, 6)
+  timezone                String                    @default("Africa/Cairo")
+  is_active               Boolean                   @default(true)
+  created_at              DateTime                  @default(now()) @db.Timestamptz(6)
+  updated_at              DateTime                  @default(now()) @db.Timestamptz(6)
+  appointments            appointments[]
+  booking_holds           booking_holds[]
+  branch_inventory        branch_inventory[]
+  branch_services         branch_services[]
+  branch_working_hours    branch_working_hours[]
+  salons                  salons                    @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  commission_transactions commission_transactions[]
+  expenses                expenses[]
+  inventory_transactions  inventory_transactions[]
+  invoices                invoices[]
+  payments                payments[]
+  queue_entries           queue_entries[]
+  queues                  queues[]
+  refunds                 refunds[]
+  reviews                 reviews[]
+  staff                   staff[]
+  staff_branch_history    staff_branch_history[]
+  user_salon_roles        user_salon_roles[]
+
+  @@unique([salon_id, id])
+  @@unique([salon_id, name])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model campaign_recipients {
+  id                  String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id            String                    @db.Uuid
+  campaign_id         String                    @db.Uuid
+  customer_id         String                    @db.Uuid
+  status              campaign_recipient_status @default(pending)
+  notification_id     String?                   @db.Uuid
+  created_at          DateTime                  @default(now()) @db.Timestamptz(6)
+  updated_at          DateTime                  @default(now()) @db.Timestamptz(6)
+  marketing_campaigns marketing_campaigns       @relation(fields: [salon_id, campaign_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  customers           customers                 @relation(fields: [salon_id, customer_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  salons              salons                    @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  notifications       notifications?            @relation(fields: [salon_id, notification_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([campaign_id, customer_id])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model commission_payout_items {
+  id                        String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id                  String                  @db.Uuid
+  payout_id                 String                  @db.Uuid
+  commission_transaction_id String                  @db.Uuid
+  amount                    Decimal                 @db.Decimal(12, 2)
+  is_voided                 Boolean                 @default(false)
+  created_at                DateTime                @default(now()) @db.Timestamptz(6)
+  commission_transactions   commission_transactions @relation(fields: [salon_id, commission_transaction_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  salons                    salons                  @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  commission_payouts        commission_payouts      @relation(fields: [salon_id, payout_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model commission_payouts {
+  id                      String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id                String                    @db.Uuid
+  staff_id                String                    @db.Uuid
+  period_start            DateTime                  @db.Date
+  period_end              DateTime                  @db.Date
+  total_amount            Decimal                   @db.Decimal(12, 2)
+  currency                String                    @default("EGP") @db.Char(3)
+  status                  commission_payout_status  @default(paid)
+  method                  payment_method            @default(cash)
+  reference               String?
+  notes                   String?
+  idempotency_key         String?
+  paid_at                 DateTime?                 @db.Timestamptz(6)
+  voided_at               DateTime?                 @db.Timestamptz(6)
+  void_reason             String?
+  created_by_user_id      String?                   @db.Uuid
+  created_at              DateTime                  @default(now()) @db.Timestamptz(6)
+  updated_at              DateTime                  @default(now()) @db.Timestamptz(6)
+  commission_payout_items commission_payout_items[]
+  users                   users?                    @relation(fields: [created_by_user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  salons                  salons                    @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  staff                   staff                     @relation(fields: [salon_id, staff_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([salon_id, id])
+  @@unique([salon_id, idempotency_key])
+  @@index([salon_id, staff_id, period_end(sort: Desc)], map: "idx_commission_payouts_staff")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This table contains exclusion constraints and requires additional setup for migrations. Visit https://pris.ly/d/exclusion-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model commission_rules {
+  id                      String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id                String                    @db.Uuid
+  staff_id                String?                   @db.Uuid
+  service_id              String?                   @db.Uuid
+  calculation_type        commission_calc_type
+  calculation_basis       commission_calc_basis     @default(after_discount)
+  value                   Decimal                   @db.Decimal(12, 2)
+  effective_from          DateTime                  @db.Date
+  effective_to            DateTime?                 @db.Date
+  is_active               Boolean                   @default(true)
+  created_by_user_id      String?                   @db.Uuid
+  created_at              DateTime                  @default(now()) @db.Timestamptz(6)
+  updated_at              DateTime                  @default(now()) @db.Timestamptz(6)
+  users                   users?                    @relation(fields: [created_by_user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  salons                  salons                    @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  services                services?                 @relation(fields: [salon_id, service_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  staff                   staff?                    @relation(fields: [salon_id, staff_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  commission_transactions commission_transactions[]
+
+  @@unique([salon_id, id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model commission_transactions {
+  id                      String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id                String                    @db.Uuid
+  branch_id               String                    @db.Uuid
+  staff_id                String                    @db.Uuid
+  invoice_id              String                    @db.Uuid
+  invoice_item_id         String                    @db.Uuid
+  refund_id               String?                   @db.Uuid
+  type                    commission_txn_type
+  rule_id                 String?                   @db.Uuid
+  rule_snapshot           Json
+  calculation_type        commission_calc_type
+  calculation_basis       commission_calc_basis
+  rate_value              Decimal                   @db.Decimal(12, 2)
+  base_amount             Decimal                   @db.Decimal(12, 2)
+  amount                  Decimal                   @db.Decimal(12, 2)
+  currency                String                    @default("EGP") @db.Char(3)
+  earned_at               DateTime                  @default(now()) @db.Timestamptz(6)
+  created_at              DateTime                  @default(now()) @db.Timestamptz(6)
+  commission_payout_items commission_payout_items[]
+  branches                branches                  @relation(fields: [salon_id, branch_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  salons                  salons                    @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  invoices                invoices                  @relation(fields: [salon_id, invoice_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  invoice_items           invoice_items             @relation(fields: [salon_id, invoice_item_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  refunds                 refunds?                  @relation(fields: [salon_id, refund_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  commission_rules        commission_rules?         @relation(fields: [salon_id, rule_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  staff                   staff                     @relation(fields: [salon_id, staff_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([salon_id, id])
+  @@index([salon_id, staff_id, earned_at], map: "idx_commission_txn_staff")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model customer_consents {
+  id                  String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id            String       @db.Uuid
+  customer_id         String       @db.Uuid
+  consent_type        consent_type
+  granted             Boolean
+  source              String
+  recorded_by_user_id String?      @db.Uuid
+  created_at          DateTime     @default(now()) @db.Timestamptz(6)
+  users               users?       @relation(fields: [recorded_by_user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  customers           customers    @relation(fields: [salon_id, customer_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  salons              salons       @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([salon_id, customer_id, consent_type, created_at(sort: Desc)], map: "idx_consents_latest")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model customer_devices {
+  id           String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id     String          @db.Uuid
+  customer_id  String          @db.Uuid
+  fcm_token    String
+  platform     device_platform
+  last_seen_at DateTime        @default(now()) @db.Timestamptz(6)
+  revoked_at   DateTime?       @db.Timestamptz(6)
+  created_at   DateTime        @default(now()) @db.Timestamptz(6)
+  customers    customers       @relation(fields: [salon_id, customer_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  salons       salons          @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([salon_id, fcm_token])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model customer_memberships {
+  id                 String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id           String                     @db.Uuid
+  customer_id        String                     @db.Uuid
+  plan_id            String                     @db.Uuid
+  status             customer_membership_status @default(active)
+  plan_snapshot      Json
+  price_paid         Decimal                    @db.Decimal(12, 2)
+  currency           String                     @default("EGP") @db.Char(3)
+  starts_at          DateTime                   @db.Timestamptz(6)
+  ends_at            DateTime                   @db.Timestamptz(6)
+  invoice_id         String?                    @db.Uuid
+  expiry_notified_at DateTime?                  @db.Timestamptz(6)
+  cancelled_at       DateTime?                  @db.Timestamptz(6)
+  created_by_user_id String?                    @db.Uuid
+  created_at         DateTime                   @default(now()) @db.Timestamptz(6)
+  updated_at         DateTime                   @default(now()) @db.Timestamptz(6)
+  users              users?                     @relation(fields: [created_by_user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  customers          customers                  @relation(fields: [salon_id, customer_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  salons             salons                     @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  invoices           invoices?                  @relation(fields: [salon_id, invoice_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  membership_plans   membership_plans           @relation(fields: [salon_id, plan_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  membership_usage   membership_usage[]
+
+  @@unique([salon_id, id])
+  @@index([salon_id, customer_id, status], map: "idx_customer_memberships_customer")
+  @@index([status, ends_at], map: "idx_customer_memberships_expiry")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model customer_notes {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id       String    @db.Uuid
+  customer_id    String    @db.Uuid
+  author_user_id String?   @db.Uuid
+  body           String
+  is_pinned      Boolean   @default(false)
+  deleted_at     DateTime? @db.Timestamptz(6)
+  created_at     DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at     DateTime  @default(now()) @db.Timestamptz(6)
+  users          users?    @relation(fields: [author_user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  customers      customers @relation(fields: [salon_id, customer_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  salons         salons    @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([salon_id, customer_id, created_at(sort: Desc)], map: "idx_customer_notes_customer")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model customer_otp_verifications {
+  id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id         String    @db.Uuid
+  phone_normalized String
+  code_hash        String
+  attempts         Int       @default(0)
+  max_attempts     Int       @default(5)
+  expires_at       DateTime  @db.Timestamptz(6)
+  consumed_at      DateTime? @db.Timestamptz(6)
+  ip_address       String?   @db.Inet
+  created_at       DateTime  @default(now()) @db.Timestamptz(6)
+  salons           salons    @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([salon_id, phone_normalized, created_at(sort: Desc)], map: "idx_customer_otp_phone")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model customer_preferences {
+  id                       String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id                 String    @db.Uuid
+  customer_id              String    @db.Uuid
+  preferred_staff_id       String?   @db.Uuid
+  favorite_haircut         String?
+  hair_notes               String?
+  operational_push_enabled Boolean   @default(true)
+  operational_sms_enabled  Boolean   @default(true)
+  created_at               DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at               DateTime  @default(now()) @db.Timestamptz(6)
+  customers                customers @relation(fields: [salon_id, customer_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  salons                   salons    @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  staff                    staff?    @relation(fields: [salon_id, preferred_staff_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([salon_id, customer_id])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model customer_sessions {
+  id                      String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id                String              @db.Uuid
+  customer_id             String              @db.Uuid
+  family_id               String              @db.Uuid
+  refresh_token_hash      String              @unique
+  user_agent              String?
+  ip_address              String?             @db.Inet
+  expires_at              DateTime            @db.Timestamptz(6)
+  last_used_at            DateTime?           @db.Timestamptz(6)
+  rotated_at              DateTime?           @db.Timestamptz(6)
+  replaced_by_id          String?             @db.Uuid
+  revoked_at              DateTime?           @db.Timestamptz(6)
+  revoked_reason          String?
+  created_at              DateTime            @default(now()) @db.Timestamptz(6)
+  customer_sessions       customer_sessions?  @relation("customer_sessionsTocustomer_sessions", fields: [replaced_by_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  other_customer_sessions customer_sessions[] @relation("customer_sessionsTocustomer_sessions")
+  customers               customers           @relation(fields: [salon_id, customer_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  salons                  salons              @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([family_id], map: "idx_customer_sessions_family")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model customers {
+  id                                                                   String                           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id                                                             String                           @db.Uuid
+  phone_normalized                                                     String
+  full_name                                                            String
+  email                                                                String?                          @db.Citext
+  gender                                                               customer_gender                  @default(unspecified)
+  birth_date                                                           DateTime?                        @db.Date
+  preferred_language                                                   app_language                     @default(ar)
+  status                                                               customer_status                  @default(active)
+  source                                                               customer_source                  @default(business_app)
+  phone_verified_at                                                    DateTime?                        @db.Timestamptz(6)
+  created_by_user_id                                                   String?                          @db.Uuid
+  deleted_at                                                           DateTime?                        @db.Timestamptz(6)
+  created_at                                                           DateTime                         @default(now()) @db.Timestamptz(6)
+  updated_at                                                           DateTime                         @default(now()) @db.Timestamptz(6)
+  appointment_reschedule_history                                       appointment_reschedule_history[]
+  appointment_status_history                                           appointment_status_history[]
+  appointments_appointments_salon_id_created_by_customer_idTocustomers appointments[]                   @relation("appointments_salon_id_created_by_customer_idTocustomers")
+  appointments_appointments_salon_id_customer_idTocustomers            appointments[]                   @relation("appointments_salon_id_customer_idTocustomers")
+  booking_holds                                                        booking_holds[]
+  campaign_recipients                                                  campaign_recipients[]
+  customer_consents                                                    customer_consents[]
+  customer_devices                                                     customer_devices[]
+  customer_memberships                                                 customer_memberships[]
+  customer_notes                                                       customer_notes[]
+  customer_preferences                                                 customer_preferences?
+  customer_sessions                                                    customer_sessions[]
+  users                                                                users?                           @relation(fields: [created_by_user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  salons                                                               salons                           @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  invoices                                                             invoices[]
+  loyalty_transactions                                                 loyalty_transactions[]
+  notifications                                                        notifications[]
+  queue_entries                                                        queue_entries[]
+  reviews                                                              reviews[]
+  reward_redemptions                                                   reward_redemptions[]
+
+  @@unique([salon_id, id])
+  @@unique([salon_id, phone_normalized])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model expenses {
+  id                                        String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id                                  String         @db.Uuid
+  branch_id                                 String?        @db.Uuid
+  category                                  String
+  amount                                    Decimal        @db.Decimal(12, 2)
+  currency                                  String         @default("EGP") @db.Char(3)
+  expense_date                              DateTime       @db.Date
+  payment_method                            payment_method @default(cash)
+  description                               String?
+  receipt_url                               String?
+  recorded_by_user_id                       String?        @db.Uuid
+  voided_at                                 DateTime?      @db.Timestamptz(6)
+  void_reason                               String?
+  voided_by_user_id                         String?        @db.Uuid
+  created_at                                DateTime       @default(now()) @db.Timestamptz(6)
+  updated_at                                DateTime       @default(now()) @db.Timestamptz(6)
+  users_expenses_recorded_by_user_idTousers users?         @relation("expenses_recorded_by_user_idTousers", fields: [recorded_by_user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  branches                                  branches?      @relation(fields: [salon_id, branch_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  salons                                    salons         @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_expenses_voided_by_user_idTousers   users?         @relation("expenses_voided_by_user_idTousers", fields: [voided_by_user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([salon_id, expense_date], map: "idx_expenses_date")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model file_uploads {
+  id                  String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id            String?       @db.Uuid
+  uploaded_by_user_id String?       @db.Uuid
+  purpose             String
+  storage_key         String        @unique
+  original_name       String
+  content_type        String
+  size_bytes          BigInt
+  checksum_sha256     String?
+  status              upload_status @default(pending)
+  created_at          DateTime      @default(now()) @db.Timestamptz(6)
+  updated_at          DateTime      @default(now()) @db.Timestamptz(6)
+  salons              salons?       @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users               users?        @relation(fields: [uploaded_by_user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model idempotency_keys {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id        String?  @db.Uuid
+  scope           String
+  key             String
+  request_hash    String
+  response_status Int?
+  response_body   Json?
+  expires_at      DateTime @db.Timestamptz(6)
+  created_at      DateTime @default(now()) @db.Timestamptz(6)
+  salons          salons?  @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([salon_id, scope, key])
+  @@index([expires_at], map: "idx_idempotency_expiry")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model inventory_transactions {
+  id                 String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id           String             @db.Uuid
+  branch_id          String             @db.Uuid
+  product_id         String             @db.Uuid
+  type               inventory_txn_type
+  quantity_change    Decimal            @db.Decimal(12, 2)
+  quantity_after     Decimal            @db.Decimal(12, 2)
+  unit_cost          Decimal?           @db.Decimal(12, 2)
+  invoice_item_id    String?            @db.Uuid
+  reason             String?
+  created_by_user_id String?            @db.Uuid
+  created_at         DateTime           @default(now()) @db.Timestamptz(6)
+  users              users?             @relation(fields: [created_by_user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  branches           branches           @relation(fields: [salon_id, branch_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  salons             salons             @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  invoice_items      invoice_items?     @relation(fields: [salon_id, invoice_item_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  products           products           @relation(fields: [salon_id, product_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([salon_id, branch_id, product_id, created_at], map: "idx_inventory_txn_product")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model invoice_items {
+  id                      String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id                String                    @db.Uuid
+  invoice_id              String                    @db.Uuid
+  item_type               invoice_item_type
+  service_id              String?                   @db.Uuid
+  product_id              String?                   @db.Uuid
+  membership_plan_id      String?                   @db.Uuid
+  appointment_item_id     String?                   @db.Uuid
+  staff_id                String?                   @db.Uuid
+  description_ar          String
+  description_en          String?
+  quantity                Decimal                   @default(1) @db.Decimal(10, 2)
+  unit_price              Decimal                   @db.Decimal(12, 2)
+  line_subtotal           Decimal                   @db.Decimal(12, 2)
+  discount_amount         Decimal                   @default(0) @db.Decimal(12, 2)
+  tax_amount              Decimal                   @default(0) @db.Decimal(12, 2)
+  line_total              Decimal                   @db.Decimal(12, 2)
+  reward_redemption_id    String?                   @db.Uuid
+  created_at              DateTime                  @default(now()) @db.Timestamptz(6)
+  commission_transactions commission_transactions[]
+  inventory_transactions  inventory_transactions[]
+  appointment_items       appointment_items?        @relation(fields: [salon_id, appointment_item_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  salons                  salons                    @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  invoices                invoices                  @relation(fields: [salon_id, invoice_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  membership_plans        membership_plans?         @relation(fields: [salon_id, membership_plan_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  products                products?                 @relation(fields: [salon_id, product_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  reward_redemptions      reward_redemptions?       @relation(fields: [salon_id, reward_redemption_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  services                services?                 @relation(fields: [salon_id, service_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  staff                   staff?                    @relation(fields: [salon_id, staff_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  membership_usage        membership_usage[]
+
+  @@unique([salon_id, id])
+  @@index([salon_id, invoice_id], map: "idx_invoice_items_invoice")
+  @@index([salon_id, staff_id], map: "idx_invoice_items_staff")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model invoice_sequences {
+  id          String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id    String @unique @db.Uuid
+  last_number BigInt @default(0)
+  salons      salons @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model invoices {
+  id                                       String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id                                 String                    @db.Uuid
+  branch_id                                String                    @db.Uuid
+  invoice_number                           String?
+  customer_id                              String?                   @db.Uuid
+  appointment_id                           String?                   @db.Uuid
+  queue_entry_id                           String?                   @db.Uuid
+  status                                   invoice_status            @default(draft)
+  currency                                 String                    @default("EGP") @db.Char(3)
+  subtotal                                 Decimal                   @default(0) @db.Decimal(12, 2)
+  discount_total                           Decimal                   @default(0) @db.Decimal(12, 2)
+  tax_total                                Decimal                   @default(0) @db.Decimal(12, 2)
+  total                                    Decimal                   @default(0) @db.Decimal(12, 2)
+  amount_paid                              Decimal                   @default(0) @db.Decimal(12, 2)
+  amount_refunded                          Decimal                   @default(0) @db.Decimal(12, 2)
+  tax_rate_snapshot                        Decimal                   @default(0) @db.Decimal(5, 2)
+  prices_include_tax                       Boolean                   @default(true)
+  notes                                    String?
+  issued_at                                DateTime?                 @db.Timestamptz(6)
+  paid_at                                  DateTime?                 @db.Timestamptz(6)
+  voided_at                                DateTime?                 @db.Timestamptz(6)
+  void_reason                              String?
+  created_by_user_id                       String?                   @db.Uuid
+  issued_by_user_id                        String?                   @db.Uuid
+  voided_by_user_id                        String?                   @db.Uuid
+  created_at                               DateTime                  @default(now()) @db.Timestamptz(6)
+  updated_at                               DateTime                  @default(now()) @db.Timestamptz(6)
+  commission_transactions                  commission_transactions[]
+  customer_memberships                     customer_memberships[]
+  invoice_items                            invoice_items[]
+  users_invoices_created_by_user_idTousers users?                    @relation("invoices_created_by_user_idTousers", fields: [created_by_user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_invoices_issued_by_user_idTousers  users?                    @relation("invoices_issued_by_user_idTousers", fields: [issued_by_user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  appointments                             appointments?             @relation(fields: [salon_id, appointment_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  branches                                 branches                  @relation(fields: [salon_id, branch_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  customers                                customers?                @relation(fields: [salon_id, customer_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  salons                                   salons                    @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  queue_entries                            queue_entries?            @relation(fields: [salon_id, queue_entry_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  users_invoices_voided_by_user_idTousers  users?                    @relation("invoices_voided_by_user_idTousers", fields: [voided_by_user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  loyalty_transactions                     loyalty_transactions[]
+  payments                                 payments[]
+  refunds                                  refunds[]
+  reward_redemptions                       reward_redemptions[]
+
+  @@unique([salon_id, id])
+  @@unique([salon_id, invoice_number])
+  @@index([salon_id, branch_id, issued_at], map: "idx_invoices_branch_issued")
+  @@index([salon_id, customer_id, issued_at(sort: Desc)], map: "idx_invoices_customer")
+  @@index([salon_id, status], map: "idx_invoices_status")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model loyalty_programs {
+  id                     String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id               String                 @unique @db.Uuid
+  is_active              Boolean                @default(false)
+  earn_type              loyalty_earn_type      @default(per_amount)
+  points_per_visit       Int                    @default(0)
+  points_per_amount_unit Int                    @default(1)
+  amount_unit            Decimal                @default(10) @db.Decimal(12, 2)
+  stamps_required        Int?
+  min_invoice_amount     Decimal                @default(0) @db.Decimal(12, 2)
+  points_expiry_days     Int?
+  created_at             DateTime               @default(now()) @db.Timestamptz(6)
+  updated_at             DateTime               @default(now()) @db.Timestamptz(6)
+  salons                 salons                 @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  loyalty_transactions   loyalty_transactions[]
+
+  @@unique([salon_id, id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model loyalty_transactions {
+  id                 String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id           String              @db.Uuid
+  customer_id        String              @db.Uuid
+  program_id         String              @db.Uuid
+  type               loyalty_txn_type
+  points             Int
+  balance_after      Int
+  source_key         String
+  invoice_id         String?             @db.Uuid
+  refund_id          String?             @db.Uuid
+  redemption_id      String?             @db.Uuid
+  reason             String?
+  created_by_user_id String?             @db.Uuid
+  expires_at         DateTime?           @db.Timestamptz(6)
+  created_at         DateTime            @default(now()) @db.Timestamptz(6)
+  users              users?              @relation(fields: [created_by_user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  customers          customers           @relation(fields: [salon_id, customer_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  salons             salons              @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  invoices           invoices?           @relation(fields: [salon_id, invoice_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  loyalty_programs   loyalty_programs    @relation(fields: [salon_id, program_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  reward_redemptions reward_redemptions? @relation(fields: [salon_id, redemption_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  refunds            refunds?            @relation(fields: [salon_id, refund_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([salon_id, source_key])
+  @@index([salon_id, customer_id, created_at(sort: Desc)], map: "idx_loyalty_txn_customer")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model marketing_campaigns {
+  id                  String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id            String                @db.Uuid
+  name                String
+  channel             notification_channel
+  audience_filter     Json                  @default("{}")
+  title               String
+  body                String
+  status              campaign_status       @default(draft)
+  scheduled_at        DateTime?             @db.Timestamptz(6)
+  sent_at             DateTime?             @db.Timestamptz(6)
+  recipients_count    Int                   @default(0)
+  created_by_user_id  String?               @db.Uuid
+  created_at          DateTime              @default(now()) @db.Timestamptz(6)
+  updated_at          DateTime              @default(now()) @db.Timestamptz(6)
+  campaign_recipients campaign_recipients[]
+  users               users?                @relation(fields: [created_by_user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  salons              salons                @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([salon_id, id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model membership_plan_items {
+  id               String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id         String           @db.Uuid
+  plan_id          String           @db.Uuid
+  service_id       String           @db.Uuid
+  quantity         Int?
+  created_at       DateTime         @default(now()) @db.Timestamptz(6)
+  salons           salons           @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  membership_plans membership_plans @relation(fields: [salon_id, plan_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  services         services         @relation(fields: [salon_id, service_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([plan_id, service_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model membership_plans {
+  id                    String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id              String                  @db.Uuid
+  name_ar               String
+  name_en               String?
+  description           String?
+  price                 Decimal                 @db.Decimal(12, 2)
+  currency              String                  @default("EGP") @db.Char(3)
+  billing_type          membership_billing_type @default(one_time)
+  duration_days         Int
+  is_active             Boolean                 @default(true)
+  created_at            DateTime                @default(now()) @db.Timestamptz(6)
+  updated_at            DateTime                @default(now()) @db.Timestamptz(6)
+  customer_memberships  customer_memberships[]
+  invoice_items         invoice_items[]
+  membership_plan_items membership_plan_items[]
+  salons                salons                  @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([salon_id, id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model membership_usage {
+  id                     String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id               String               @db.Uuid
+  customer_membership_id String               @db.Uuid
+  service_id             String               @db.Uuid
+  quantity               Int                  @default(1)
+  appointment_id         String?              @db.Uuid
+  invoice_item_id        String?              @db.Uuid
+  idempotency_key        String?
+  recorded_by_user_id    String?              @db.Uuid
+  used_at                DateTime             @default(now()) @db.Timestamptz(6)
+  created_at             DateTime             @default(now()) @db.Timestamptz(6)
+  users                  users?               @relation(fields: [recorded_by_user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  appointments           appointments?        @relation(fields: [salon_id, appointment_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  customer_memberships   customer_memberships @relation(fields: [salon_id, customer_membership_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  salons                 salons               @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  invoice_items          invoice_items?       @relation(fields: [salon_id, invoice_item_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  services               services             @relation(fields: [salon_id, service_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([salon_id, idempotency_key])
+  @@index([salon_id, customer_membership_id, service_id], map: "idx_membership_usage")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model notification_logs {
+  id              String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id        String              @db.Uuid
+  notification_id String              @db.Uuid
+  attempt         Int
+  provider        String
+  status          notification_status
+  response        Json?
+  error           String?
+  created_at      DateTime            @default(now()) @db.Timestamptz(6)
+  salons          salons              @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  notifications   notifications       @relation(fields: [salon_id, notification_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model notification_templates {
+  id             String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id       String?              @db.Uuid
+  type           String
+  channel        notification_channel
+  language       app_language
+  title_template String
+  body_template  String
+  is_active      Boolean              @default(true)
+  created_at     DateTime             @default(now()) @db.Timestamptz(6)
+  updated_at     DateTime             @default(now()) @db.Timestamptz(6)
+  salons         salons?              @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([salon_id, type, channel, language])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model notifications {
+  id                  String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id            String                @db.Uuid
+  customer_id         String?               @db.Uuid
+  user_id             String?               @db.Uuid
+  type                String
+  channel             notification_channel
+  title               String
+  body                String
+  data                Json                  @default("{}")
+  is_marketing        Boolean               @default(false)
+  status              notification_status   @default(pending)
+  dedupe_key          String
+  scheduled_for       DateTime?             @db.Timestamptz(6)
+  sent_at             DateTime?             @db.Timestamptz(6)
+  read_at             DateTime?             @db.Timestamptz(6)
+  failure_reason      String?
+  created_at          DateTime              @default(now()) @db.Timestamptz(6)
+  updated_at          DateTime              @default(now()) @db.Timestamptz(6)
+  campaign_recipients campaign_recipients[]
+  notification_logs   notification_logs[]
+  customers           customers?            @relation(fields: [salon_id, customer_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  salons              salons                @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users               users?                @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([salon_id, dedupe_key])
+  @@unique([salon_id, id])
+  @@index([salon_id, customer_id, created_at(sort: Desc)], map: "idx_notifications_customer")
+  @@index([salon_id, user_id, created_at(sort: Desc)], map: "idx_notifications_user")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model otp_verifications {
+  id                      String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  phone_normalized        String
+  purpose                 otp_purpose
+  code_hash               String
+  attempts                Int         @default(0)
+  max_attempts            Int         @default(5)
+  expires_at              DateTime    @db.Timestamptz(6)
+  consumed_at             DateTime?   @db.Timestamptz(6)
+  verification_token_hash String?     @unique
+  ip_address              String?     @db.Inet
+  created_at              DateTime    @default(now()) @db.Timestamptz(6)
+
+  @@index([phone_normalized, purpose, created_at(sort: Desc)], map: "idx_otp_phone_purpose")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model payments {
+  id                  String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id            String         @db.Uuid
+  branch_id           String         @db.Uuid
+  invoice_id          String         @db.Uuid
+  method              payment_method
+  amount              Decimal        @db.Decimal(12, 2)
+  currency            String         @default("EGP") @db.Char(3)
+  reference           String?
+  idempotency_key     String?
+  received_by_user_id String?        @db.Uuid
+  received_at         DateTime       @default(now()) @db.Timestamptz(6)
+  created_at          DateTime       @default(now()) @db.Timestamptz(6)
+  users               users?         @relation(fields: [received_by_user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  branches            branches       @relation(fields: [salon_id, branch_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  salons              salons         @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  invoices            invoices       @relation(fields: [salon_id, invoice_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  refunds             refunds[]
+
+  @@unique([salon_id, id])
+  @@unique([salon_id, idempotency_key])
+  @@index([salon_id, invoice_id], map: "idx_payments_invoice")
+  @@index([salon_id, branch_id, received_at], map: "idx_payments_received")
+}
+
+model permissions {
+  id               String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code             String             @unique
+  module           String
+  description      String
+  created_at       DateTime           @default(now()) @db.Timestamptz(6)
+  role_permissions role_permissions[]
+}
+
+model platform_audit_logs {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  actor_user_id   String?  @db.Uuid
+  action          String
+  target_salon_id String?  @db.Uuid
+  entity_type     String
+  entity_id       String?  @db.Uuid
+  details         Json     @default("{}")
+  ip_address      String?  @db.Inet
+  created_at      DateTime @default(now()) @db.Timestamptz(6)
+  users           users?   @relation(fields: [actor_user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  salons          salons?  @relation(fields: [target_salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([created_at(sort: Desc)], map: "idx_platform_audit_created")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model platform_payments {
+  id                  String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id            String                  @db.Uuid
+  subscription_id     String                  @db.Uuid
+  amount              Decimal                 @db.Decimal(12, 2)
+  currency            String                  @default("EGP") @db.Char(3)
+  method              payment_method
+  status              platform_payment_status @default(succeeded)
+  reference           String?
+  period_start        DateTime                @db.Timestamptz(6)
+  period_end          DateTime                @db.Timestamptz(6)
+  paid_at             DateTime                @default(now()) @db.Timestamptz(6)
+  recorded_by_user_id String                  @db.Uuid
+  notes               String?
+  created_at          DateTime                @default(now()) @db.Timestamptz(6)
+  users               users                   @relation(fields: [recorded_by_user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  salons              salons                  @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  salon_subscriptions salon_subscriptions     @relation(fields: [salon_id, subscription_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([salon_id, paid_at(sort: Desc)], map: "idx_platform_payments_salon")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model products {
+  id                     String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id               String                   @db.Uuid
+  sku                    String?
+  name_ar                String
+  name_en                String?
+  price                  Decimal                  @db.Decimal(12, 2)
+  cost_price             Decimal?                 @db.Decimal(12, 2)
+  track_inventory        Boolean                  @default(true)
+  is_active              Boolean                  @default(true)
+  created_at             DateTime                 @default(now()) @db.Timestamptz(6)
+  updated_at             DateTime                 @default(now()) @db.Timestamptz(6)
+  branch_inventory       branch_inventory[]
+  inventory_transactions inventory_transactions[]
+  invoice_items          invoice_items[]
+  salons                 salons                   @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([salon_id, id])
+  @@unique([salon_id, sku])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model queue_entries {
+  id                                                               String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id                                                         String                @db.Uuid
+  queue_id                                                         String                @db.Uuid
+  branch_id                                                        String                @db.Uuid
+  customer_id                                                      String                @db.Uuid
+  ticket_number                                                    Int
+  status                                                           queue_entry_status    @default(waiting)
+  source                                                           booking_source
+  requested_staff_id                                               String?               @db.Uuid
+  assigned_staff_id                                                String?               @db.Uuid
+  assignment_type                                                  queue_assignment_type
+  services_snapshot                                                Json
+  estimated_duration_minutes                                       Int
+  position                                                         Int?
+  estimated_wait_minutes                                           Int?
+  estimated_start_at                                               DateTime?             @db.Timestamptz(6)
+  turn_notified_at                                                 DateTime?             @db.Timestamptz(6)
+  joined_at                                                        DateTime              @default(now()) @db.Timestamptz(6)
+  called_at                                                        DateTime?             @db.Timestamptz(6)
+  started_at                                                       DateTime?             @db.Timestamptz(6)
+  completed_at                                                     DateTime?             @db.Timestamptz(6)
+  skipped_at                                                       DateTime?             @db.Timestamptz(6)
+  cancelled_at                                                     DateTime?             @db.Timestamptz(6)
+  appointment_id                                                   String?               @db.Uuid
+  created_by_user_id                                               String?               @db.Uuid
+  created_at                                                       DateTime              @default(now()) @db.Timestamptz(6)
+  updated_at                                                       DateTime              @default(now()) @db.Timestamptz(6)
+  appointments_appointments_salon_id_queue_entry_idToqueue_entries appointments[]        @relation("appointments_salon_id_queue_entry_idToqueue_entries")
+  invoices                                                         invoices[]
+  users                                                            users?                @relation(fields: [created_by_user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  appointments_queue_entries_salon_id_appointment_idToappointments appointments?         @relation("queue_entries_salon_id_appointment_idToappointments", fields: [salon_id, appointment_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  staff_queue_entries_salon_id_assigned_staff_idTostaff            staff?                @relation("queue_entries_salon_id_assigned_staff_idTostaff", fields: [salon_id, assigned_staff_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  branches                                                         branches              @relation(fields: [salon_id, branch_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  customers                                                        customers             @relation(fields: [salon_id, customer_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  salons                                                           salons                @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  queues                                                           queues                @relation(fields: [salon_id, queue_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  staff_queue_entries_salon_id_requested_staff_idTostaff           staff?                @relation("queue_entries_salon_id_requested_staff_idTostaff", fields: [salon_id, requested_staff_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  queue_events                                                     queue_events[]
+
+  @@unique([queue_id, ticket_number])
+  @@unique([salon_id, id])
+  @@index([salon_id, queue_id, status, ticket_number], map: "idx_queue_entries_queue_status")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model queue_events {
+  id             String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id       String         @db.Uuid
+  queue_id       String         @db.Uuid
+  queue_entry_id String?        @db.Uuid
+  event_type     String
+  payload        Json           @default("{}")
+  actor_type     actor_type
+  actor_user_id  String?        @db.Uuid
+  created_at     DateTime       @default(now()) @db.Timestamptz(6)
+  users          users?         @relation(fields: [actor_user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  salons         salons         @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  queue_entries  queue_entries? @relation(fields: [salon_id, queue_entry_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  queues         queues         @relation(fields: [salon_id, queue_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([salon_id, queue_entry_id, created_at], map: "idx_queue_events_entry")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model queues {
+  id                 String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id           String                @db.Uuid
+  branch_id          String                @db.Uuid
+  queue_date         DateTime              @db.Date
+  status             queue_status          @default(open)
+  assignment_mode    queue_assignment_mode
+  last_ticket_number Int                   @default(0)
+  opened_at          DateTime              @default(now()) @db.Timestamptz(6)
+  closed_at          DateTime?             @db.Timestamptz(6)
+  created_at         DateTime              @default(now()) @db.Timestamptz(6)
+  updated_at         DateTime              @default(now()) @db.Timestamptz(6)
+  queue_entries      queue_entries[]
+  queue_events       queue_events[]
+  branches           branches              @relation(fields: [salon_id, branch_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  salons             salons                @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([branch_id, queue_date])
+  @@unique([salon_id, id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model refunds {
+  id                      String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id                String                    @db.Uuid
+  branch_id               String                    @db.Uuid
+  invoice_id              String                    @db.Uuid
+  payment_id              String?                   @db.Uuid
+  method                  payment_method
+  amount                  Decimal                   @db.Decimal(12, 2)
+  currency                String                    @default("EGP") @db.Char(3)
+  reason                  String
+  idempotency_key         String?
+  refunded_by_user_id     String?                   @db.Uuid
+  refunded_at             DateTime                  @default(now()) @db.Timestamptz(6)
+  created_at              DateTime                  @default(now()) @db.Timestamptz(6)
+  commission_transactions commission_transactions[]
+  loyalty_transactions    loyalty_transactions[]
+  users                   users?                    @relation(fields: [refunded_by_user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  branches                branches                  @relation(fields: [salon_id, branch_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  salons                  salons                    @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  invoices                invoices                  @relation(fields: [salon_id, invoice_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  payments                payments?                 @relation(fields: [salon_id, payment_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([salon_id, id])
+  @@unique([salon_id, idempotency_key])
+  @@index([salon_id, invoice_id], map: "idx_refunds_invoice")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model reviews {
+  id                 String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id           String       @db.Uuid
+  branch_id          String       @db.Uuid
+  customer_id        String       @db.Uuid
+  appointment_id     String       @db.Uuid
+  staff_id           String       @db.Uuid
+  rating             Int          @db.SmallInt
+  comment            String?
+  is_published       Boolean      @default(true)
+  reply              String?
+  replied_at         DateTime?    @db.Timestamptz(6)
+  replied_by_user_id String?      @db.Uuid
+  created_at         DateTime     @default(now()) @db.Timestamptz(6)
+  updated_at         DateTime     @default(now()) @db.Timestamptz(6)
+  users              users?       @relation(fields: [replied_by_user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  appointments       appointments @relation(fields: [salon_id, appointment_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  branches           branches     @relation(fields: [salon_id, branch_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  customers          customers    @relation(fields: [salon_id, customer_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  salons             salons       @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  staff              staff        @relation(fields: [salon_id, staff_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([salon_id, appointment_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model reward_redemptions {
+  id                   String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id             String                   @db.Uuid
+  customer_id          String                   @db.Uuid
+  reward_id            String                   @db.Uuid
+  code                 String
+  points_spent         Int
+  reward_snapshot      Json
+  status               reward_redemption_status @default(issued)
+  invoice_id           String?                  @db.Uuid
+  idempotency_key      String?
+  expires_at           DateTime                 @db.Timestamptz(6)
+  applied_at           DateTime?                @db.Timestamptz(6)
+  cancelled_at         DateTime?                @db.Timestamptz(6)
+  created_by_user_id   String?                  @db.Uuid
+  created_at           DateTime                 @default(now()) @db.Timestamptz(6)
+  updated_at           DateTime                 @default(now()) @db.Timestamptz(6)
+  invoice_items        invoice_items[]
+  loyalty_transactions loyalty_transactions[]
+  users                users?                   @relation(fields: [created_by_user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  customers            customers                @relation(fields: [salon_id, customer_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  salons               salons                   @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  invoices             invoices?                @relation(fields: [salon_id, invoice_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  rewards              rewards                  @relation(fields: [salon_id, reward_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([salon_id, code])
+  @@unique([salon_id, id])
+  @@unique([salon_id, idempotency_key])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model rewards {
+  id                 String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id           String               @db.Uuid
+  name_ar            String
+  name_en            String?
+  description        String?
+  reward_type        reward_type
+  points_cost        Int
+  service_id         String?              @db.Uuid
+  discount_value     Decimal?             @db.Decimal(12, 2)
+  valid_days         Int                  @default(30)
+  is_active          Boolean              @default(true)
+  created_at         DateTime             @default(now()) @db.Timestamptz(6)
+  updated_at         DateTime             @default(now()) @db.Timestamptz(6)
+  reward_redemptions reward_redemptions[]
+  salons             salons               @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  services           services?            @relation(fields: [salon_id, service_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([salon_id, id])
+}
+
+model role_permissions {
+  id            String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  role_id       String      @db.Uuid
+  permission_id String      @db.Uuid
+  created_at    DateTime    @default(now()) @db.Timestamptz(6)
+  permissions   permissions @relation(fields: [permission_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  roles         roles       @relation(fields: [role_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([role_id, permission_id])
+}
+
+model roles {
+  id               String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code             String             @unique
+  scope            role_scope
+  name_ar          String
+  name_en          String
+  is_system        Boolean            @default(true)
+  created_at       DateTime           @default(now()) @db.Timestamptz(6)
+  updated_at       DateTime           @default(now()) @db.Timestamptz(6)
+  role_permissions role_permissions[]
+  user_salon_roles user_salon_roles[]
+  users            users[]
+
+  @@unique([id, scope])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model salon_settings {
+  id                               String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id                         String                @unique @db.Uuid
+  booking_slot_interval_minutes    Int                   @default(15)
+  min_booking_notice_minutes       Int                   @default(30)
+  max_booking_advance_days         Int                   @default(30)
+  default_buffer_minutes           Int                   @default(0)
+  cancellation_notice_minutes      Int                   @default(60)
+  auto_confirm_bookings            Boolean               @default(true)
+  allow_online_booking             Boolean               @default(true)
+  queue_assignment_mode            queue_assignment_mode @default(both)
+  queue_turn_approaching_threshold Int                   @default(2)
+  tax_enabled                      Boolean               @default(false)
+  tax_rate                         Decimal               @default(14.00) @db.Decimal(5, 2)
+  prices_include_tax               Boolean               @default(true)
+  receipt_footer                   String?
+  created_at                       DateTime              @default(now()) @db.Timestamptz(6)
+  updated_at                       DateTime              @default(now()) @db.Timestamptz(6)
+  salons                           salons                @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model salon_subscriptions {
+  id                   String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id             String              @db.Uuid
+  plan_id              String              @db.Uuid
+  status               subscription_status
+  plan_snapshot        Json
+  trial_ends_at        DateTime?           @db.Timestamptz(6)
+  current_period_start DateTime            @db.Timestamptz(6)
+  current_period_end   DateTime            @db.Timestamptz(6)
+  cancel_at_period_end Boolean             @default(false)
+  cancelled_at         DateTime?           @db.Timestamptz(6)
+  ended_at             DateTime?           @db.Timestamptz(6)
+  created_at           DateTime            @default(now()) @db.Timestamptz(6)
+  updated_at           DateTime            @default(now()) @db.Timestamptz(6)
+  platform_payments    platform_payments[]
+  subscription_plans   subscription_plans  @relation(fields: [plan_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  salons               salons              @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([salon_id, id])
+  @@index([status, current_period_end], map: "idx_subscriptions_status_end")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model salons {
+  id                             String                           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name                           String
+  slug                           String                           @unique @db.Citext
+  legal_name                     String?
+  phone_normalized               String?
+  email                          String?                          @db.Citext
+  description                    String?
+  logo_url                       String?
+  status                         salon_status                     @default(active)
+  country_code                   String                           @default("EG") @db.Char(2)
+  currency                       String                           @default("EGP") @db.Char(3)
+  timezone                       String                           @default("Africa/Cairo")
+  default_language               app_language                     @default(ar)
+  is_listed                      Boolean                          @default(true)
+  owner_user_id                  String                           @db.Uuid
+  suspended_at                   DateTime?                        @db.Timestamptz(6)
+  suspension_reason              String?
+  closed_at                      DateTime?                        @db.Timestamptz(6)
+  created_at                     DateTime                         @default(now()) @db.Timestamptz(6)
+  updated_at                     DateTime                         @default(now()) @db.Timestamptz(6)
+  appointment_items              appointment_items[]
+  appointment_reschedule_history appointment_reschedule_history[]
+  appointment_status_history     appointment_status_history[]
+  appointments                   appointments[]
+  audit_logs                     audit_logs[]
+  booking_holds                  booking_holds[]
+  branch_inventory               branch_inventory[]
+  branch_services                branch_services[]
+  branch_working_hours           branch_working_hours[]
+  branches                       branches[]
+  campaign_recipients            campaign_recipients[]
+  commission_payout_items        commission_payout_items[]
+  commission_payouts             commission_payouts[]
+  commission_rules               commission_rules[]
+  commission_transactions        commission_transactions[]
+  customer_consents              customer_consents[]
+  customer_devices               customer_devices[]
+  customer_memberships           customer_memberships[]
+  customer_notes                 customer_notes[]
+  customer_otp_verifications     customer_otp_verifications[]
+  customer_preferences           customer_preferences[]
+  customer_sessions              customer_sessions[]
+  customers                      customers[]
+  expenses                       expenses[]
+  file_uploads                   file_uploads[]
+  idempotency_keys               idempotency_keys[]
+  inventory_transactions         inventory_transactions[]
+  invoice_items                  invoice_items[]
+  invoice_sequences              invoice_sequences?
+  invoices                       invoices[]
+  loyalty_programs               loyalty_programs?
+  loyalty_transactions           loyalty_transactions[]
+  marketing_campaigns            marketing_campaigns[]
+  membership_plan_items          membership_plan_items[]
+  membership_plans               membership_plans[]
+  membership_usage               membership_usage[]
+  notification_logs              notification_logs[]
+  notification_templates         notification_templates[]
+  notifications                  notifications[]
+  payments                       payments[]
+  platform_audit_logs            platform_audit_logs[]
+  platform_payments              platform_payments[]
+  products                       products[]
+  queue_entries                  queue_entries[]
+  queue_events                   queue_events[]
+  queues                         queues[]
+  refunds                        refunds[]
+  reviews                        reviews[]
+  reward_redemptions             reward_redemptions[]
+  rewards                        rewards[]
+  salon_settings                 salon_settings?
+  salon_subscriptions            salon_subscriptions[]
+  users                          users                            @relation(fields: [owner_user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  service_categories             service_categories[]
+  services                       services[]
+  staff                          staff[]
+  staff_branch_history           staff_branch_history[]
+  staff_services                 staff_services[]
+  staff_time_off                 staff_time_off[]
+  staff_working_hours            staff_working_hours[]
+  user_salon_roles               user_salon_roles[]
+
+  @@index([status], map: "idx_salons_status")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model service_categories {
+  id         String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id   String     @db.Uuid
+  name_ar    String
+  name_en    String?
+  sort_order Int        @default(0)
+  is_active  Boolean    @default(true)
+  created_at DateTime   @default(now()) @db.Timestamptz(6)
+  updated_at DateTime   @default(now()) @db.Timestamptz(6)
+  salons     salons     @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  services   services[]
+
+  @@unique([salon_id, id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model services {
+  id                       String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id                 String                  @db.Uuid
+  category_id              String?                 @db.Uuid
+  name_ar                  String
+  name_en                  String?
+  description              String?
+  default_price            Decimal                 @db.Decimal(12, 2)
+  default_duration_minutes Int
+  buffer_minutes           Int?
+  is_active                Boolean                 @default(true)
+  is_bookable_online       Boolean                 @default(true)
+  sort_order               Int                     @default(0)
+  created_at               DateTime                @default(now()) @db.Timestamptz(6)
+  updated_at               DateTime                @default(now()) @db.Timestamptz(6)
+  appointment_items        appointment_items[]
+  branch_services          branch_services[]
+  commission_rules         commission_rules[]
+  invoice_items            invoice_items[]
+  membership_plan_items    membership_plan_items[]
+  membership_usage         membership_usage[]
+  rewards                  rewards[]
+  service_categories       service_categories?     @relation(fields: [salon_id, category_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  salons                   salons                  @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  staff_services           staff_services[]
+
+  @@unique([salon_id, id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model staff {
+  id                                                                                         String                           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id                                                                                   String                           @db.Uuid
+  branch_id                                                                                  String                           @db.Uuid
+  user_id                                                                                    String?                          @db.Uuid
+  display_name                                                                               String
+  phone_normalized                                                                           String?
+  title                                                                                      String?
+  bio                                                                                        String?
+  photo_url                                                                                  String?
+  is_bookable                                                                                Boolean                          @default(true)
+  status                                                                                     staff_status                     @default(active)
+  hired_on                                                                                   DateTime?                        @db.Date
+  terminated_at                                                                              DateTime?                        @db.Timestamptz(6)
+  created_at                                                                                 DateTime                         @default(now()) @db.Timestamptz(6)
+  updated_at                                                                                 DateTime                         @default(now()) @db.Timestamptz(6)
+  appointment_reschedule_history_appointment_reschedule_history_salon_id_new_staff_idTostaff appointment_reschedule_history[] @relation("appointment_reschedule_history_salon_id_new_staff_idTostaff")
+  appointment_reschedule_history_appointment_reschedule_history_salon_id_old_staff_idTostaff appointment_reschedule_history[] @relation("appointment_reschedule_history_salon_id_old_staff_idTostaff")
+  appointments                                                                               appointments[]
+  booking_holds                                                                              booking_holds[]
+  commission_payouts                                                                         commission_payouts[]
+  commission_rules                                                                           commission_rules[]
+  commission_transactions                                                                    commission_transactions[]
+  customer_preferences                                                                       customer_preferences[]
+  invoice_items                                                                              invoice_items[]
+  queue_entries_queue_entries_salon_id_assigned_staff_idTostaff                              queue_entries[]                  @relation("queue_entries_salon_id_assigned_staff_idTostaff")
+  queue_entries_queue_entries_salon_id_requested_staff_idTostaff                             queue_entries[]                  @relation("queue_entries_salon_id_requested_staff_idTostaff")
+  reviews                                                                                    reviews[]
+  branches                                                                                   branches                         @relation(fields: [salon_id, branch_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  salons                                                                                     salons                           @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users                                                                                      users?                           @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  staff_branch_history                                                                       staff_branch_history[]
+  staff_services                                                                             staff_services[]
+  staff_time_off                                                                             staff_time_off[]
+  staff_working_hours                                                                        staff_working_hours[]
+
+  @@unique([salon_id, branch_id, id])
+  @@unique([salon_id, id])
+  @@unique([salon_id, user_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This table contains exclusion constraints and requires additional setup for migrations. Visit https://pris.ly/d/exclusion-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model staff_branch_history {
+  id                 String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id           String    @db.Uuid
+  staff_id           String    @db.Uuid
+  branch_id          String    @db.Uuid
+  started_at         DateTime  @default(now()) @db.Timestamptz(6)
+  ended_at           DateTime? @db.Timestamptz(6)
+  reason             String?
+  changed_by_user_id String?   @db.Uuid
+  created_at         DateTime  @default(now()) @db.Timestamptz(6)
+  users              users?    @relation(fields: [changed_by_user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  branches           branches  @relation(fields: [salon_id, branch_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  salons             salons    @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  staff              staff     @relation(fields: [salon_id, staff_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model staff_services {
+  id                      String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id                String   @db.Uuid
+  staff_id                String   @db.Uuid
+  service_id              String   @db.Uuid
+  custom_duration_minutes Int?
+  created_at              DateTime @default(now()) @db.Timestamptz(6)
+  salons                  salons   @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  services                services @relation(fields: [salon_id, service_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  staff                   staff    @relation(fields: [salon_id, staff_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([staff_id, service_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model staff_time_off {
+  id                 String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id           String        @db.Uuid
+  staff_id           String        @db.Uuid
+  type               time_off_type @default(other)
+  starts_at          DateTime      @db.Timestamptz(6)
+  ends_at            DateTime      @db.Timestamptz(6)
+  reason             String?
+  created_by_user_id String?       @db.Uuid
+  cancelled_at       DateTime?     @db.Timestamptz(6)
+  created_at         DateTime      @default(now()) @db.Timestamptz(6)
+  users              users?        @relation(fields: [created_by_user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  salons             salons        @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  staff              staff         @relation(fields: [salon_id, staff_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This table contains exclusion constraints and requires additional setup for migrations. Visit https://pris.ly/d/exclusion-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model staff_working_hours {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id     String   @db.Uuid
+  staff_id     String   @db.Uuid
+  day_of_week  Int      @db.SmallInt
+  start_minute Int      @db.SmallInt
+  end_minute   Int      @db.SmallInt
+  created_at   DateTime @default(now()) @db.Timestamptz(6)
+  salons       salons   @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  staff        staff    @relation(fields: [salon_id, staff_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model subscription_plans {
+  id                  String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code                String                @unique
+  name_ar             String
+  name_en             String
+  description         String?
+  price_monthly       Decimal               @db.Decimal(12, 2)
+  currency            String                @default("EGP") @db.Char(3)
+  max_branches        Int
+  max_staff           Int
+  trial_days          Int                   @default(14)
+  is_default_trial    Boolean               @default(false)
+  is_active           Boolean               @default(true)
+  features            Json                  @default("{}")
+  sort_order          Int                   @default(0)
+  created_at          DateTime              @default(now()) @db.Timestamptz(6)
+  updated_at          DateTime              @default(now()) @db.Timestamptz(6)
+  salon_subscriptions salon_subscriptions[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model user_salon_roles {
+  id                                               String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  salon_id                                         String     @db.Uuid
+  user_id                                          String     @db.Uuid
+  role_id                                          String     @db.Uuid
+  role_scope                                       role_scope @default(salon)
+  branch_id                                        String?    @db.Uuid
+  is_active                                        Boolean    @default(true)
+  invited_by_user_id                               String?    @db.Uuid
+  created_at                                       DateTime   @default(now()) @db.Timestamptz(6)
+  updated_at                                       DateTime   @default(now()) @db.Timestamptz(6)
+  users_user_salon_roles_invited_by_user_idTousers users?     @relation("user_salon_roles_invited_by_user_idTousers", fields: [invited_by_user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  roles                                            roles      @relation(fields: [role_id, role_scope], references: [id, scope], onDelete: NoAction, onUpdate: NoAction)
+  branches                                         branches?  @relation(fields: [salon_id, branch_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
+  salons                                           salons     @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_user_salon_roles_user_idTousers            users      @relation("user_salon_roles_user_idTousers", fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([salon_id, id])
+  @@unique([salon_id, user_id])
+}
+
+model user_sessions {
+  id                  String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id             String          @db.Uuid
+  family_id           String          @db.Uuid
+  refresh_token_hash  String          @unique
+  user_agent          String?
+  ip_address          String?         @db.Inet
+  expires_at          DateTime        @db.Timestamptz(6)
+  last_used_at        DateTime?       @db.Timestamptz(6)
+  rotated_at          DateTime?       @db.Timestamptz(6)
+  replaced_by_id      String?         @db.Uuid
+  revoked_at          DateTime?       @db.Timestamptz(6)
+  revoked_reason      String?
+  created_at          DateTime        @default(now()) @db.Timestamptz(6)
+  user_sessions       user_sessions?  @relation("user_sessionsTouser_sessions", fields: [replaced_by_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  other_user_sessions user_sessions[] @relation("user_sessionsTouser_sessions")
+  users               users           @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([family_id], map: "idx_user_sessions_family")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model users {
+  id                                                          String                           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  phone_normalized                                            String                           @unique
+  email                                                       String?                          @unique @db.Citext
+  full_name                                                   String
+  password_hash                                               String
+  preferred_language                                          app_language                     @default(ar)
+  status                                                      user_status                      @default(active)
+  phone_verified_at                                           DateTime?                        @db.Timestamptz(6)
+  platform_role_id                                            String?                          @db.Uuid
+  platform_role_scope                                         role_scope?                      @default(dbgenerated("\nCASE\n    WHEN (platform_role_id IS NULL) THEN NULL::role_scope\n    ELSE 'platform'::role_scope\nEND"))
+  failed_login_attempts                                       Int                              @default(0)
+  locked_until                                                DateTime?                        @db.Timestamptz(6)
+  last_login_at                                               DateTime?                        @db.Timestamptz(6)
+  created_at                                                  DateTime                         @default(now()) @db.Timestamptz(6)
+  updated_at                                                  DateTime                         @default(now()) @db.Timestamptz(6)
+  appointment_reschedule_history                              appointment_reschedule_history[]
+  appointment_status_history                                  appointment_status_history[]
+  appointments                                                appointments[]
+  audit_logs                                                  audit_logs[]
+  commission_payouts                                          commission_payouts[]
+  commission_rules                                            commission_rules[]
+  customer_consents                                           customer_consents[]
+  customer_memberships                                        customer_memberships[]
+  customer_notes                                              customer_notes[]
+  customers                                                   customers[]
+  expenses_expenses_recorded_by_user_idTousers                expenses[]                       @relation("expenses_recorded_by_user_idTousers")
+  expenses_expenses_voided_by_user_idTousers                  expenses[]                       @relation("expenses_voided_by_user_idTousers")
+  file_uploads                                                file_uploads[]
+  inventory_transactions                                      inventory_transactions[]
+  invoices_invoices_created_by_user_idTousers                 invoices[]                       @relation("invoices_created_by_user_idTousers")
+  invoices_invoices_issued_by_user_idTousers                  invoices[]                       @relation("invoices_issued_by_user_idTousers")
+  invoices_invoices_voided_by_user_idTousers                  invoices[]                       @relation("invoices_voided_by_user_idTousers")
+  loyalty_transactions                                        loyalty_transactions[]
+  marketing_campaigns                                         marketing_campaigns[]
+  membership_usage                                            membership_usage[]
+  notifications                                               notifications[]
+  payments                                                    payments[]
+  platform_audit_logs                                         platform_audit_logs[]
+  platform_payments                                           platform_payments[]
+  queue_entries                                               queue_entries[]
+  queue_events                                                queue_events[]
+  refunds                                                     refunds[]
+  reviews                                                     reviews[]
+  reward_redemptions                                          reward_redemptions[]
+  salons                                                      salons[]
+  staff                                                       staff[]
+  staff_branch_history                                        staff_branch_history[]
+  staff_time_off                                              staff_time_off[]
+  user_salon_roles_user_salon_roles_invited_by_user_idTousers user_salon_roles[]               @relation("user_salon_roles_invited_by_user_idTousers")
+  user_salon_roles_user_salon_roles_user_idTousers            user_salon_roles[]               @relation("user_salon_roles_user_idTousers")
+  user_sessions                                               user_sessions[]
+  roles                                                       roles?                           @relation(fields: [platform_role_id, platform_role_scope], references: [id, scope], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model webhook_events {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  provider     String
+  external_id  String
+  event_type   String
+  payload      Json
+  status       String    @default("received")
+  processed_at DateTime? @db.Timestamptz(6)
+  error        String?
+  created_at   DateTime  @default(now()) @db.Timestamptz(6)
+
+  @@unique([provider, external_id])
+}
+
+enum actor_type {
+  user
+  customer
+  system
+}
+
+enum app_language {
+  ar
+  en
+}
+
+enum appointment_status {
+  pending
+  confirmed
+  checked_in
+  in_progress
+  completed
+  cancelled
+  no_show
+}
+
+enum booking_source {
+  customer_app
+  business_app
+  walk_in
+  queue
+}
+
+enum campaign_recipient_status {
+  pending
+  sent
+  skipped_no_consent
+  skipped_no_device
+  failed
+}
+
+enum campaign_status {
+  draft
+  scheduled
+  sending
+  sent
+  cancelled
+}
+
+enum commission_calc_basis {
+  before_discount
+  after_discount
+}
+
+enum commission_calc_type {
+  percentage
+  fixed
+}
+
+enum commission_payout_status {
+  draft
+  paid
+  voided
+}
+
+enum commission_txn_type {
+  earning
+  reversal
+  adjustment
+}
+
+enum consent_type {
+  marketing_push
+  marketing_sms
+  marketing_email
+}
+
+enum customer_gender {
+  male
+  female
+  unspecified
+}
+
+enum customer_membership_status {
+  active
+  expired
+  cancelled
+}
+
+enum customer_source {
+  customer_app
+  business_app
+  walk_in
+  queue
+  import
+}
+
+enum customer_status {
+  active
+  blocked
+}
+
+enum device_platform {
+  ios
+  android
+  web
+}
+
+enum inventory_txn_type {
+  purchase
+  sale
+  adjustment
+  return
+  transfer_in
+  transfer_out
+}
+
+enum invoice_item_type {
+  service
+  product
+  membership
+  custom
+}
+
+enum invoice_status {
+  draft
+  issued
+  partially_paid
+  paid
+  voided
+  refunded
+  partially_refunded
+}
+
+enum loyalty_earn_type {
+  per_visit
+  per_amount
+  stamps
+}
+
+enum loyalty_txn_type {
+  earn
+  redeem
+  reverse
+  adjust
+  expire
+}
+
+enum membership_billing_type {
+  one_time
+  monthly
+}
+
+enum notification_channel {
+  push
+  sms
+  in_app
+}
+
+enum notification_status {
+  pending
+  scheduled
+  sent
+  failed
+  cancelled
+  skipped
+}
+
+enum otp_purpose {
+  register
+  login
+  reset_password
+  verify_phone
+}
+
+enum payment_method {
+  cash
+  card
+  mobile_wallet
+  bank_transfer
+}
+
+enum platform_payment_status {
+  pending
+  succeeded
+  failed
+  refunded
+}
+
+enum queue_assignment_mode {
+  customer_choice
+  automatic
+  both
+}
+
+enum queue_assignment_type {
+  customer_choice
+  automatic
+  manual
+}
+
+enum queue_entry_status {
+  waiting
+  called
+  serving
+  completed
+  skipped
+  cancelled
+  no_show
+}
+
+enum queue_status {
+  open
+  paused
+  closed
+}
+
+enum reward_redemption_status {
+  issued
+  applied
+  cancelled
+  expired
+}
+
+enum reward_type {
+  free_service
+  discount_amount
+  discount_percent
+}
+
+enum role_scope {
+  platform
+  salon
+}
+
+enum salon_status {
+  active
+  suspended
+  closed
+}
+
+enum staff_status {
+  active
+  inactive
+  terminated
+}
+
+enum subscription_status {
+  trial
+  active
+  past_due
+  cancelled
+  expired
+}
+
+enum time_off_type {
+  vacation
+  sick
+  personal
+  other
+}
+
+enum upload_status {
+  pending
+  uploaded
+  rejected
+}
+
+enum user_status {
+  active
+  disabled
+}
