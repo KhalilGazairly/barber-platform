@@ -5,7 +5,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ApiError } from '@barber/api-client';
-import { I18nProvider, Lang, prefs, useI18n } from '@barber/mobile-core';
+import { I18nProvider, Lang, font, prefs, useCairoFonts, useI18n } from '@barber/mobile-core';
 import { apiContext } from '../lib/api';
 import { SessionProvider } from '../lib/session';
 import { dicts } from '../lib/strings';
@@ -23,7 +23,7 @@ const queryClient = new QueryClient({
 function Routes() {
   const { t } = useI18n();
   return (
-    <Stack screenOptions={{ headerBackTitle: '' }}>
+    <Stack screenOptions={{ headerBackTitle: '', headerTitleStyle: font('bold') }}>
       <Stack.Screen name="index" options={{ headerShown: false }} />
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="salons" options={{ title: t('salons.title') }} />
@@ -38,6 +38,7 @@ function Routes() {
 
 export default function RootLayout() {
   const [lang, setLang] = useState<Lang | null>(null);
+  const fontsReady = useCairoFonts();
   useEffect(() => {
     prefs.get('barber.lang').then((l) => {
       const v = l === 'en' ? 'en' : 'ar';
@@ -45,7 +46,7 @@ export default function RootLayout() {
       setLang(v);
     });
   }, []);
-  if (!lang) return null;
+  if (!lang || !fontsReady) return null;
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>

@@ -107,6 +107,7 @@ and invalid-token revocation.
 
 * **Expo Router** apps, TanStack Query for server state, React Hook Form + Zod (shared schemas) for forms.
 * Arabic is the default language with RTL; English is secondary. Money in EGP, times in Africa/Cairo.
+* Typography uses the Cairo font in every app (Arabic and Latin): the mobile apps bundle the 400/600/700 faces through `@expo-google-fonts/cairo`, the admin dashboard self-hosts them through `@fontsource/cairo` (no external font CDN).
 * Tokens live in the OS keychain (expo-secure-store). The admin dashboard keeps the access token in
   memory and the refresh token in `sessionStorage`.
 * All data comes from the real API through `@barber/api-client`; no mock data in the apps.

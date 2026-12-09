@@ -1,8 +1,9 @@
 import type { ColorValue } from 'react-native';
 import { Redirect, Tabs } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { PERMISSIONS } from '@barber/shared-types';
-import { Loading, useI18n, useTheme } from '@barber/mobile-core';
+import { Loading, font, useI18n, useTheme } from '@barber/mobile-core';
 import { useSession } from '../../lib/session';
 
 type Icon = keyof typeof Ionicons.glyphMap;
@@ -11,13 +12,16 @@ const tab = (icon: Icon) => ({ color, size }: { color: string | ColorValue; size
 export default function TabsLayout() {
   const { t } = useI18n();
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
   const s = useSession();
   if (!s.ready) return <Loading />;
   if (!s.user) return <Redirect href="/login" />;
   if (!s.membership || !s.branchId) return <Redirect href="/select" />;
   const hide = (p: boolean) => (p ? {} : { href: null });
   return (
-    <Tabs screenOptions={{ tabBarActiveTintColor: theme.colors.primary, headerTitleAlign: 'center' }}>
+    <Tabs screenOptions={{ tabBarActiveTintColor: theme.colors.primary, headerTitleAlign: 'center', headerTitleStyle: font('bold'), tabBarLabelStyle: { ...font('medium'), fontSize: 11, lineHeight: 16 },
+      // Cairo's Arabic glyphs are taller than the system font: give the label room under the icon.
+      tabBarStyle: { height: 64 + insets.bottom, paddingTop: 2, paddingBottom: insets.bottom + 4 } }}>
       <Tabs.Screen name="index" options={{ title: t('tab.dashboard'), headerTitle: s.membership.salon_name, tabBarIcon: tab('stats-chart-outline') }} />
       <Tabs.Screen name="appointments" options={{ title: t('tab.appointments'), tabBarIcon: tab('calendar-outline'),
         ...hide(s.can(PERMISSIONS.APPOINTMENTS_READ) || s.can(PERMISSIONS.APPOINTMENTS_READ_OWN)) }} />

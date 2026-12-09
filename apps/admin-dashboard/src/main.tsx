@@ -4,6 +4,9 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ApiError } from '@barber/api-client';
 import { App } from './App';
 import { I18nProvider } from './lib/i18n';
+import '@fontsource/cairo/400.css';
+import '@fontsource/cairo/600.css';
+import '@fontsource/cairo/700.css';
 import './styles.css';
 
 const queryClient = new QueryClient({

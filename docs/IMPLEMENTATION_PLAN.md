@@ -47,5 +47,4 @@ Thirteen phases, each delivered as DB migration + API + client + tests. A phase 
 | Socket.IO scaling | add the Redis adapter or sticky sessions for more than one replica |
 | Push outside the transaction | push sends happen in the dispatcher job (outbox), but SMS OTP sends happen in-request |
 | iOS push via FCM | needs the Firebase iOS SDK in a development build (see DEPLOYMENT.md) |
-| Fonts | Arabic font (e.g. Cairo) is not bundled; system fonts are used |
 | CI | no CI pipeline committed yet |

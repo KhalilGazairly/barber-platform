@@ -1,7 +1,8 @@
 import type { ColorValue } from 'react-native';
 import { Redirect, Tabs } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { Loading, useI18n, useTheme } from '@barber/mobile-core';
+import { Loading, font, useI18n, useTheme } from '@barber/mobile-core';
 import { useSession } from '../../lib/session';
 
 type Icon = keyof typeof Ionicons.glyphMap;
@@ -10,12 +11,15 @@ const tab = (icon: Icon) => ({ color, size }: { color: string | ColorValue; size
 export default function TabsLayout() {
   const { t } = useI18n();
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
   const s = useSession();
   if (!s.ready) return <Loading />;
   if (!s.salonId) return <Redirect href="/salons" />;
   if (!s.signedIn) return <Redirect href="/login" />;
   return (
-    <Tabs screenOptions={{ tabBarActiveTintColor: theme.colors.primary, headerTitleAlign: 'center' }}>
+    <Tabs screenOptions={{ tabBarActiveTintColor: theme.colors.primary, headerTitleAlign: 'center', headerTitleStyle: font('bold'), tabBarLabelStyle: { ...font('medium'), fontSize: 11, lineHeight: 16 },
+      // Cairo's Arabic glyphs are taller than the system font: give the label room under the icon.
+      tabBarStyle: { height: 64 + insets.bottom, paddingTop: 2, paddingBottom: insets.bottom + 4 } }}>
       <Tabs.Screen name="index" options={{ title: t('tab.home'), headerTitle: s.salonName ?? '', tabBarIcon: tab('home-outline') }} />
       <Tabs.Screen name="explore" options={{ title: t('tab.explore'), tabBarIcon: tab('cut-outline') }} />
       <Tabs.Screen name="bookings" options={{ title: t('tab.bookings'), tabBarIcon: tab('calendar-outline') }} />

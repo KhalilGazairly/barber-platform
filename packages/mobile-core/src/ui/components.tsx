@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { statusTone, toneColor } from '@barber/design-system';
 import { useI18n } from '../i18n';
 import { useTheme } from './theme';
+import { font } from './fonts';
 
 type Variant = 'display' | 'headline' | 'title' | 'bodyLg' | 'body' | 'caption';
 
@@ -20,7 +21,7 @@ export function Text({ children, variant = 'body', muted, bold, color, style, nu
       numberOfLines={numberOfLines}
       style={[{
         fontSize: t.type.size[variant], lineHeight: t.type.lineHeight[variant], color: color ?? (muted ? t.colors.textMuted : t.colors.text),
-        fontWeight: bold || variant === 'headline' || variant === 'display' || variant === 'title' ? '700' : '400',
+        ...font(bold || variant === 'headline' || variant === 'display' || variant === 'title' ? 'bold' : 'regular'),
         textAlign: rtl ? 'right' : 'left', writingDirection: rtl ? 'rtl' : 'ltr',
       }, style]}
     >
@@ -69,7 +70,7 @@ export function Button({ title, onPress, variant = 'primary', loading, disabled,
         borderWidth: variant === 'ghost' ? 1 : 0, borderColor: t.colors.border,
       })}
     >
-      {loading ? <ActivityIndicator color={fg} /> : <RNText style={{ color: fg, fontSize: t.type.size.bodyLg, fontWeight: '700' }}>{title}</RNText>}
+      {loading ? <ActivityIndicator color={fg} /> : <RNText style={{ color: fg, fontSize: t.type.size.bodyLg, ...font('bold') }}>{title}</RNText>}
     </Pressable>
   );
 }
@@ -84,7 +85,7 @@ export function Input({ label, error, ...props }: TextInputProps & { label: stri
         accessibilityLabel={label} placeholderTextColor={t.colors.textMuted}
         style={{
           backgroundColor: t.colors.surface, borderWidth: 1, borderColor: error ? t.colors.danger : t.colors.border, borderRadius: t.radius.md,
-          paddingHorizontal: t.spacing.md, paddingVertical: t.spacing.md, fontSize: t.type.size.bodyLg, color: t.colors.text,
+          paddingHorizontal: t.spacing.md, paddingVertical: t.spacing.md, fontSize: t.type.size.bodyLg, color: t.colors.text, ...font(),
           textAlign: rtl ? 'right' : 'left', minHeight: 48,
         }}
         {...props}
@@ -104,7 +105,7 @@ export function Chip({ label, selected, onPress }: { label: string; selected?: b
         borderColor: selected ? t.colors.primary : t.colors.border, backgroundColor: selected ? t.colors.primary : t.colors.surface,
       }}
     >
-      <RNText style={{ color: selected ? t.colors.primaryText : t.colors.text, fontWeight: '600' }}>{label}</RNText>
+      <RNText style={{ color: selected ? t.colors.primaryText : t.colors.text, ...font('medium') }}>{label}</RNText>
     </Pressable>
   );
 }
@@ -115,7 +116,7 @@ export function StatusBadge({ status }: { status: string }) {
   const color = toneColor(statusTone[status] ?? 'neutral', t.colors);
   return (
     <View style={{ alignSelf: 'flex-start', paddingHorizontal: t.spacing.sm, paddingVertical: 2, borderRadius: t.radius.pill, backgroundColor: `${color}22` }}>
-      <RNText style={{ color, fontSize: t.type.size.caption, fontWeight: '700' }}>{tr(`status.${status}`)}</RNText>
+      <RNText style={{ color, fontSize: t.type.size.caption, ...font('bold') }}>{tr(`status.${status}`)}</RNText>
     </View>
   );
 }
