@@ -64,7 +64,7 @@ the database is the final guarantee and the API gives a friendly error.
 | BR-B-7 | Each appointment item snapshots service name, price and duration | DB columns + API |
 | BR-B-8 | Cancelled appointments release the slot (excluded from the constraint); no-shows stay in history | DB |
 | BR-B-9 | Concurrent requests: a per-barber advisory lock serialises booking attempts; the exclusion constraint is the final guarantee and a violation is returned as `409 SLOT_UNAVAILABLE` | API + DB |
-| BR-B-10 | Status transitions: pending→confirmed→checked_in→in_progress→completed; pending/confirmed/checked_in→cancelled; pending/confirmed→no_show (only after start time). Every change writes `appointment_status_history` | API |
+| BR-B-10 | Status transitions: pending→confirmed; pending/confirmed→checked_in; **confirmed/checked_in→in_progress** (a confirmed customer may be started without a separate check-in); in_progress→completed; pending/confirmed/checked_in→cancelled; pending/confirmed→no_show (only after start time). Every change writes `appointment_status_history` | API |
 | BR-B-11 | Reschedule re-runs all validations and writes `appointment_reschedule_history` | API |
 | BR-B-12 | Customers may cancel only until `cancellation_notice_minutes` before start | API |
 
@@ -83,7 +83,7 @@ the database is the final guarantee and the API gives a friendly error.
 
 | ID | Rule | Enforced |
 |---|---|---|
-| BR-P-1 | Invoices: draft → issued → partially_paid → paid; issued/partially paid/paid → voided only when no payments remain unrefunded; paid → partially_refunded → refunded | API |
+| BR-P-1 | Invoices: draft → issued → partially_paid → paid; draft/issued/partially_paid → voided only when no collected money remains (refund first); paid → partially_refunded → refunded. Voiding a draft still assigns it a number so the sequence stays gapless | API |
 | BR-P-2 | Only draft invoices can be edited; issued invoice items are immutable | DB trigger + API |
 | BR-P-3 | `0 ≤ amount_paid ≤ total`, `0 ≤ amount_refunded ≤ amount_paid` | DB CHECK |
 | BR-P-4 | Payments are append-only; split payments = several payment rows; partial payments leave status `partially_paid` | DB grants + API |
@@ -123,3 +123,19 @@ the database is the final guarantee and the API gives a friendly error.
 | BR-N-1 | Each notification has a `dedupe_key`; duplicates are ignored | DB unique |
 | BR-N-2 | Marketing messages only go to customers whose latest consent for that channel is `granted=true` | API |
 | BR-N-3 | Operational notifications respect `customer_preferences` operational toggles and are independent of marketing consent | API |
+
+## Defaults chosen where the brief was silent
+
+| ID | Default | Enforced |
+|---|---|---|
+| BR-D-1 | Commission base excludes VAT: the line amount (before or after discount, per rule) net of inclusive tax | API (`commission.engine.ts`, unit-tested) |
+| BR-D-2 | Invoice numbers (`INV-000001`, per salon, gapless) are assigned when an invoice is issued — or voided as a draft | DB sequence row + API |
+| BR-D-3 | An invoice whose total is zero becomes `paid` when issued | API |
+| BR-D-4 | Memberships are sold as an invoice line and activate only when that invoice is fully paid. A refund does not cancel the membership automatically: staff cancel it explicitly (`POST /memberships/{id}/cancel`) | API |
+| BR-D-5 | One live invoice per appointment and per queue entry; a repeated checkout returns the existing invoice | DB partial unique + API |
+| BR-D-6 | Marketing campaigns use the push channel only; SMS is reserved for OTP and operational messages | API |
+| BR-D-7 | Birthday greetings are marketing: they require the customer's latest push marketing consent | API (job) |
+| BR-D-8 | New customer sign-up: a correct OTP for an unknown phone returns `NAME_REQUIRED` without consuming the code; the app sends the same code again with the name. Wrong codes never reveal whether the phone is a customer | API |
+| BR-D-9 | Refunds of product lines do not restock automatically (stock is adjusted with an inventory adjustment) | API |
+| BR-D-10 | Business dates (reports, queue day, availability) use the branch timezone, default Africa/Cairo (DST-aware) | API + apps |
+
