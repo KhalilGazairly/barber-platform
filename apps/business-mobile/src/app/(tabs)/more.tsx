@@ -7,6 +7,11 @@ import { api } from '../../lib/api';
 import { useSession } from '../../lib/session';
 import { useBranches } from '../../lib/use-catalog';
 
+const SETUP_PERMS = [
+  PERMISSIONS.SERVICES_MANAGE, PERMISSIONS.STAFF_MANAGE, PERMISSIONS.BRANCHES_MANAGE, PERMISSIONS.SETTINGS_UPDATE, PERMISSIONS.COMMISSIONS_MANAGE,
+  PERMISSIONS.LOYALTY_MANAGE, PERMISSIONS.MEMBERSHIPS_MANAGE, PERMISSIONS.SALON_UPDATE,
+];
+
 export default function More() {
   const { t, lang, setLang } = useI18n();
   const s = useSession();
@@ -24,13 +29,13 @@ export default function More() {
         <Text muted>{s.user?.full_name} · {s.membership?.role}</Text>
         {s.memberships.length > 1 ? <Button variant="ghost" title={t('login.pickSalon')} onPress={async () => { await s.selectSalon(''); router.replace('/select'); }} /> : null}
       </Section>
-      {s.can(PERMISSIONS.SALON_UPDATE) || s.can(PERMISSIONS.STAFF_MANAGE) ? (
-        <Card onPress={() => router.push('/photos')}>
+      {SETUP_PERMS.some((p) => s.can(p)) ? (
+        <Card onPress={() => router.push('/setup')}>
           <Row style={{ gap: 12 }} >
-            <IconTile name="images-outline" />
+            <IconTile name="construct-outline" tone="ink" />
             <View style={{ flex: 1 }}>
-              <Text bold testID="photos-entry">{t('photos.entry')}</Text>
-              <Text variant="caption" muted>{t('photos.entryHint')}</Text>
+              <Text bold testID="setup-entry">{t('setup.entry')}</Text>
+              <Text variant="caption" muted>{t('setup.entryHint')}</Text>
             </View>
           </Row>
         </Card>

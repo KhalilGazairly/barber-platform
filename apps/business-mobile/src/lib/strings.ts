@@ -1,4 +1,5 @@
 import { commonDict, Dict, Lang } from '@barber/mobile-core';
+import { setupAr, setupEn } from './strings-setup';
 
 const ar: Dict = {
   'tab.dashboard': 'اليوم', 'tab.appointments': 'المواعيد', 'tab.queue': 'الطابور', 'tab.customers': 'العملاء', 'tab.more': 'المزيد',
@@ -58,4 +59,4 @@ const en: Dict = {
   'more.language': 'Language', 'more.salon': 'Salon', 'more.recent': 'Recent invoices',
 };
 
-export const dicts: Record<Lang, Dict> = { ar: { ...commonDict.ar, ...ar }, en: { ...commonDict.en, ...en } };
+export const dicts: Record<Lang, Dict> = { ar: { ...commonDict.ar, ...ar, ...setupAr }, en: { ...commonDict.en, ...en, ...setupEn } };

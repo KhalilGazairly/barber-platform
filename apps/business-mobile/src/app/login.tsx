@@ -41,6 +41,7 @@ export default function Login() {
       )} />
       {error ? <Text color="#c0392b" testID="error">{error}</Text> : null}
       <Button title={t('login.submit')} onPress={submit} loading={formState.isSubmitting} testID="submit" />
+      <Button title={t('reg.link')} variant="ghost" onPress={() => router.push('/register')} testID="register-link" />
     </Screen>
   );
 }

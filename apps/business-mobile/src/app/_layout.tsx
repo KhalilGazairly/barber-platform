@@ -21,11 +21,22 @@ function Routes() {
       <Stack.Screen name="index" options={{ headerShown: false }} />
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="login" options={{ title: t('login.title') }} />
+      <Stack.Screen name="register" options={{ title: '' }} />
       <Stack.Screen name="select" options={{ title: '' }} />
       <Stack.Screen name="invoice/new" options={{ title: t('inv.new') }} />
       <Stack.Screen name="invoice/[id]" options={{ title: t('inv.title') }} />
       <Stack.Screen name="customer/[id]" options={{ title: '' }} />
       <Stack.Screen name="photos" options={{ title: t('photos.title') }} />
+      <Stack.Screen name="setup/index" options={{ title: t('setup.title') }} />
+      <Stack.Screen name="setup/services" options={{ title: t('setup.services') }} />
+      <Stack.Screen name="setup/service/[id]" options={{ title: '' }} />
+      <Stack.Screen name="setup/barbers" options={{ title: t('setup.barbers') }} />
+      <Stack.Screen name="setup/barber/[id]" options={{ title: '' }} />
+      <Stack.Screen name="setup/hours" options={{ title: t('setup.hours') }} />
+      <Stack.Screen name="setup/booking" options={{ title: t('setup.booking') }} />
+      <Stack.Screen name="setup/commissions" options={{ title: t('setup.commissions') }} />
+      <Stack.Screen name="setup/loyalty" options={{ title: t('setup.loyalty') }} />
+      <Stack.Screen name="setup/memberships" options={{ title: t('setup.memberships') }} />
     </Stack>
   );
 }

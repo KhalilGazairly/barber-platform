@@ -7,7 +7,7 @@ Arabic first (RTL), English secondary; EGP; Africa/Cairo.
 | Path | What |
 |---|---|
 | `apps/api` | NestJS REST API `/api/v1`, Swagger at `/api/docs`, Socket.IO `/queue`, BullMQ jobs, Prisma |
-| `apps/business-mobile` | Expo app: dashboard, appointments, live queue, customers, POS checkout |
+| `apps/business-mobile` | Expo app: salon sign-up, salon setup, dashboard, appointments, live queue, customers, POS checkout |
 | `apps/customer-mobile` | Expo app: salon directory, OTP sign-in, booking, live queue ticket, loyalty, profile |
 | `apps/admin-dashboard` | Vite + React: salons, subscriptions, payments, plans, admins, audit log |
 | `packages/*` | shared validation (Zod), types, typed API client, mobile UI kit, design tokens, env schema |
@@ -54,7 +54,7 @@ The API tests need PostgreSQL and Redis from docker-compose and `TEST_DATABASE_U
 `TEST_MIGRATION_DATABASE_URL` in `.env`.
 
 Last full run (2026-12-09): **153 tests passing**. That is 122 API tests (13 suites, including Salon A vs B
-isolation), 7 api-client, 12 validation, 4 mobile-core, 2 customer app, 3 business app and 3 admin dashboard.
+isolation), 7 api-client, 12 validation, 4 mobile-core, 2 customer app, 6 business app and 3 admin dashboard.
 Typecheck passes in every workspace. The browser smoke runs are described in the implementation plan.
 
 ## Product decisions
@@ -70,9 +70,9 @@ Defaults chosen where the brief was silent are listed in the [PRD §6](docs/PRD.
 
 ## Known limitations
 
-- Salon logos and staff photos can be uploaded from the business app (**More → Photos**). Other attachments (receipts) are not supported. In development files are stored on disk (`STORAGE_DRIVER=local`); production uses S3 or an S3-compatible store.
+- Salon logos and staff photos can be uploaded from the business app (**More → Salon setup → Logo and photos**). Other attachments (receipts) are not supported. In development files are stored on disk (`STORAGE_DRIVER=local`); production uses S3 or an S3-compatible store.
 - Plan feature flags are stored but not enforced. The branch and staff limits are enforced.
-- The business app has no screens yet for catalogue or setup management: services, staff and hours, commission rules, loyalty/membership setup, campaigns, inventory, expenses, payouts and refunds. These are API-only for now.
+- A new salon can register and set up from the business app (**More → Salon setup**): services and categories, barbers (services, hours, branch transfer, time off), branch hours, booking/queue/VAT settings, commission rules, loyalty program and rewards, membership plans. Still API-only: campaigns, inventory, expenses, commission payouts, refunds, staff member accounts (barber log-ins) and extra branches.
 - Production needs a real SMS gateway (`SMS_DRIVER=http`) and Firebase credentials (`PUSH_DRIVER=fcm`). iOS push through FCM also needs the Firebase iOS SDK.
 - Rate limiting is in memory per instance. Socket.IO needs sticky sessions or the Redis adapter to run with several replicas.
 - Loyalty points don't expire. Refunds of product lines don't restock automatically. Booking holds have no endpoints.

@@ -1,6 +1,6 @@
 import { ReactNode } from 'react';
 import {
-  ActivityIndicator, ScrollView, StyleProp, Text as RNText, TextInput, TextInputProps, TextStyle, View, ViewStyle,
+  ActivityIndicator, Platform, ScrollView, StyleProp, Switch, Text as RNText, TextInput, TextInputProps, TextStyle, View, ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { statusTone, toneColor } from '@barber/design-system';
@@ -160,4 +160,30 @@ export function Section({ title, children, action }: { title: string; children: 
       {children}
     </View>
   );
+}
+
+/** A labelled on/off setting. */
+export function SwitchRow({ label, hint, value, onValueChange, disabled, testID }: {
+  label: string; hint?: string; value: boolean; onValueChange: (v: boolean) => void; disabled?: boolean; testID?: string;
+}) {
+  const t = useTheme();
+  return (
+    <Row style={{ justifyContent: 'space-between', gap: t.spacing.md, paddingVertical: t.spacing.xs }}>
+      <View style={{ flex: 1 }}>
+        <Text>{label}</Text>
+        {hint ? <Text variant="caption" muted>{hint}</Text> : null}
+      </View>
+      <Switch
+        testID={testID} accessibilityLabel={label} value={value} onValueChange={onValueChange} disabled={disabled}
+        trackColor={{ true: t.colors.primary, false: t.colors.border }} thumbColor="#fff"
+        // react-native-web colours the "on" thumb with its own prop
+        {...(Platform.OS === 'web' ? ({ activeThumbColor: '#fff' } as object) : {})}
+      />
+    </Row>
+  );
+}
+
+/** Mutually exclusive options shown as chips. */
+export function Choice<V extends string | number>({ options, value, onChange }: { options: { value: V; label: string }[]; value: V | undefined; onChange: (v: V) => void }) {
+  return <Row wrap>{options.map((o) => <Chip key={String(o.value)} label={o.label} selected={o.value === value} onPress={() => onChange(o.value)} />)}</Row>;
 }

@@ -82,3 +82,34 @@ export interface CustomerMembership {
   entitlements: { service_id: string; quantity: number | null; used: number; remaining: number | null }[];
 }
 export interface CustomerStats { visit_count: number; no_show_count: number; last_visit_at: string | null; total_spent: Money }
+
+/* ---- salon setup ---- */
+export interface WorkingPeriod { day_of_week: number; start_minute: number; end_minute: number }
+export interface ServiceCategory { id: string; name_ar: string; name_en: string | null; sort_order: number }
+export interface ServiceDetail extends Service {
+  description: string | null; buffer_minutes: number | null; is_bookable_online: boolean; sort_order: number; category: ServiceCategory | null;
+}
+export interface BranchDetail extends Branch { phone_normalized: string | null; governorate: string | null; working_hours: WorkingPeriod[] }
+export interface StaffDetail extends Staff {
+  phone_normalized: string | null; title: string | null; bio: string | null; hired_on: string | null; user_id: string | null;
+  services: { service_id: string; custom_duration_minutes: number | null }[]; working_hours: WorkingPeriod[];
+  branch_history: { id: string; branch_id: string; started_at: string; ended_at: string | null; reason: string | null }[];
+}
+export interface SalonSettings {
+  booking_slot_interval_minutes: number; min_booking_notice_minutes: number; max_booking_advance_days: number; default_buffer_minutes: number;
+  cancellation_notice_minutes: number; auto_confirm_bookings: boolean; allow_online_booking: boolean; queue_assignment_mode: 'customer_choice' | 'automatic' | 'both';
+  queue_turn_approaching_threshold: number; tax_enabled: boolean; tax_rate: Money; prices_include_tax: boolean; receipt_footer: string | null;
+}
+export interface CommissionRule {
+  id: string; staff_id: string | null; service_id: string | null; calculation_type: 'percentage' | 'fixed'; calculation_basis: 'before_discount' | 'after_discount';
+  value: Money; effective_from: string; effective_to: string | null; is_active: boolean; created_at: string;
+}
+export interface LoyaltyProgram {
+  id: string; is_active: boolean; earn_type: 'per_visit' | 'per_amount' | 'stamps'; points_per_visit: number; points_per_amount_unit: number; amount_unit: Money;
+  stamps_required: number | null; min_invoice_amount: Money; points_expiry_days: number | null;
+}
+export interface RewardDetail extends Reward { description: string | null; valid_days: number; is_active: boolean }
+export interface MembershipPlan {
+  id: string; name_ar: string; name_en: string | null; description: string | null; price: Money; billing_type: 'one_time' | 'monthly'; duration_days: number; is_active: boolean;
+  membership_plan_items: { service_id: string; quantity: number | null }[];
+}

@@ -25,7 +25,11 @@ export function createBusinessClient(o: BusinessClientOptions) {
     auth: {
       sendOtp: (b: In<typeof V.sendOtpSchema>) => http.post<{ sent: boolean }>('/auth/send-otp', b, { auth: false, salon: false }),
       verifyOtp: (b: In<typeof V.verifyOtpSchema>) => http.post<{ verification_token: string } | LoginResult>('/auth/verify-otp', b, { auth: false, salon: false }),
-      register: (b: In<typeof V.registerSchema>) => http.post<LoginResult>('/auth/register', b, { auth: false, salon: false }),
+      async register(b: In<typeof V.registerSchema>) {
+        const r = await http.post<{ user: T.PublicUser; tokens: TokenPair; salon: { id: string; name: string }; branch: { id: string; name: string } }>('/auth/register', b, { auth: false, salon: false });
+        await tokens.set(r.tokens);
+        return r;
+      },
       async login(b: In<typeof V.loginSchema>) {
         const r = await http.post<LoginResult>('/auth/login', b, { auth: false, salon: false });
         await tokens.set(r.tokens);
@@ -39,15 +43,34 @@ export function createBusinessClient(o: BusinessClientOptions) {
     },
     salon: {
       current: () => http.get<Record<string, unknown> & { id: string; name: string; logo_url: string | null }>('/salons/current'),
-      settings: () => http.get<Record<string, unknown>>('/salons/current/settings'),
+      settings: () => http.get<T.SalonSettings>('/salons/current/settings'),
       updateSettings: (b: In<typeof V.updateSalonSettingsSchema>) => http.patch('/salons/current/settings', b),
       setLogo: (file: UploadFile) => http.upload<{ logo_url: string }>('/salons/current/logo', file),
       removeLogo: () => http.del<{ logo_url: null }>('/salons/current/logo'),
+      update: (b: In<typeof V.updateSalonSchema>) => http.patch('/salons/current', b),
     },
-    branches: { list: () => http.get<T.Branch[]>('/branches') },
-    services: { list: (q?: { branch_id?: string }) => http.get<T.Service[]>('/services', q) },
+    branches: {
+      list: () => http.get<T.Branch[]>('/branches'),
+      get: (bid: string) => http.get<T.BranchDetail>(`/branches/${id(bid)}`),
+      update: (bid: string, b: In<typeof V.updateBranchSchema>) => http.patch<T.BranchDetail>(`/branches/${id(bid)}`, b),
+    },
+    services: {
+      list: (q?: { branch_id?: string }) => http.get<T.Service[]>('/services', q),
+      all: () => http.get<T.ServiceDetail[]>('/services', { include_inactive: 'true' }),
+      create: (b: In<typeof V.createServiceSchema>) => http.post<T.ServiceDetail>('/services', b),
+      update: (sid: string, b: In<typeof V.updateServiceSchema>) => http.patch<T.ServiceDetail>(`/services/${id(sid)}`, b),
+      categories: () => http.get<T.ServiceCategory[]>('/service-categories'),
+      createCategory: (b: In<typeof V.createServiceCategorySchema>) => http.post<T.ServiceCategory>('/service-categories', b),
+    },
     staff: {
-      list: (q?: { branch_id?: string }) => http.get<T.Staff[]>('/staff', q),
+      list: (q?: { branch_id?: string; status?: string }) => http.get<T.Staff[]>('/staff', q),
+      get: (sid: string) => http.get<T.StaffDetail>(`/staff/${id(sid)}`),
+      create: (b: In<typeof V.createStaffSchema>) => http.post<T.StaffDetail>('/staff', b),
+      update: (sid: string, b: In<typeof V.updateStaffSchema>) => http.patch<T.StaffDetail>(`/staff/${id(sid)}`, b),
+      setServices: (sid: string, b: In<typeof V.setStaffServicesSchema>) => http.put(`/staff/${id(sid)}/services`, b),
+      setHours: (sid: string, working_hours: T.WorkingPeriod[]) => http.put(`/staff/${id(sid)}/working-hours`, { working_hours }),
+      transfer: (sid: string, b: In<typeof V.transferStaffSchema>) => http.post<T.StaffDetail>(`/staff/${id(sid)}/transfer`, b),
+      addTimeOff: (sid: string, b: In<typeof V.createTimeOffSchema>) => http.post(`/staff/${id(sid)}/time-off`, b),
       setPhoto: (sid: string, file: UploadFile) => http.upload<{ photo_url: string }>(`/staff/${id(sid)}/photo`, file),
       removePhoto: (sid: string) => http.del<{ photo_url: null }>(`/staff/${id(sid)}/photo`),
     },
@@ -83,6 +106,23 @@ export function createBusinessClient(o: BusinessClientOptions) {
       pay: (iid: string, b: In<typeof V.paymentSchema>) => http.post<{ payment: T.Payment; invoice: T.Invoice; replayed: boolean }>(`/invoices/${id(iid)}/payments`, b),
       refund: (iid: string, b: In<typeof V.refundSchema>) => http.post<{ refund: T.Refund; invoice: T.Invoice }>(`/invoices/${id(iid)}/refunds`, b),
       void: (iid: string, reason: string) => http.post<T.Invoice>(`/invoices/${id(iid)}/void`, { reason }),
+    },
+    commissions: {
+      rules: (q: { staff_id?: string; active?: 'true' | 'false' } = {}) => http.get<T.CommissionRule[]>('/commission-rules', q),
+      createRule: (b: In<typeof V.createCommissionRuleSchema>) => http.post<T.CommissionRule>('/commission-rules', b),
+      endRule: (rid: string, b: In<typeof V.endCommissionRuleSchema>) => http.patch<T.CommissionRule>(`/commission-rules/${id(rid)}`, b),
+    },
+    loyalty: {
+      program: () => http.get<T.LoyaltyProgram | null>('/loyalty/program'),
+      setProgram: (b: In<typeof V.loyaltyProgramSchema>) => http.put<T.LoyaltyProgram>('/loyalty/program', b),
+      rewards: () => http.get<T.RewardDetail[]>('/loyalty/rewards', { include_inactive: 'true' }),
+      createReward: (b: In<typeof V.createRewardSchema>) => http.post<T.RewardDetail>('/loyalty/rewards', b),
+      setRewardActive: (rid: string, is_active: boolean) => http.patch<T.RewardDetail>(`/loyalty/rewards/${id(rid)}`, { is_active }),
+    },
+    memberships: {
+      plans: () => http.get<T.MembershipPlan[]>('/memberships/plans', { include_inactive: 'true' }),
+      createPlan: (b: In<typeof V.createMembershipPlanSchema>) => http.post<T.MembershipPlan>('/memberships/plans', b),
+      setPlanActive: (pid: string, is_active: boolean) => http.patch<T.MembershipPlan>(`/memberships/plans/${id(pid)}`, { is_active }),
     },
     reports: {
       dashboard: (q: { branch_id?: string; date?: string } = {}) => http.get<T.Dashboard>('/reports/dashboard', q),
