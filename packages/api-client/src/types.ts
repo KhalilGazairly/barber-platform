@@ -48,7 +48,27 @@ export interface Dashboard {
   upcoming: { id: string; starts_at: string; status: string; staff_name: string; customer_name: string }[];
 }
 export interface PublicSalon { id: string; name: string; slug: string; logo_url: string | null; description: string | null; city?: string | null; branch_count?: number }
-export interface SalonAdminRow { id: string; name: string; slug: string; status: string; created_at: string; subscription?: { status: string; plan_code?: string } | null }
+export interface AdminSubscription {
+  id: string; salon_id: string; plan_id: string; status: 'trial' | 'active' | 'past_due' | 'cancelled' | 'expired'; current_period_start: string; current_period_end: string;
+  trial_ends_at: string | null; cancel_at_period_end: boolean; plan_snapshot: { code: string; name_ar: string; name_en: string; price_monthly: Money } | null; created_at: string;
+}
+export interface SalonAdminRow {
+  id: string; name: string; slug: string; status: 'active' | 'suspended' | 'closed' | string; created_at: string; suspension_reason: string | null;
+  owner: { id: string; full_name: string; phone_normalized: string } | null; subscription: AdminSubscription | null; branch_count: number; staff_count: number;
+}
+export interface PlatformOverview {
+  salons: Record<string, number>; subscriptions: Record<string, number>; active_branches: number; active_staff: number; platform_revenue_30d: Money;
+}
+export interface SubscriptionPlan {
+  id: string; code: string; name_ar: string; name_en: string; description: string | null; price_monthly: Money; max_branches: number; max_staff: number;
+  trial_days: number; is_active: boolean; features: Record<string, boolean>; sort_order: number;
+}
+export interface PlatformPayment {
+  id: string; salon_id: string; amount: Money; method: PaymentMethod; reference: string | null; notes: string | null; status: string;
+  period_start: string; period_end: string; paid_at: string; salons: { name: string };
+}
+export interface PlatformUser { id: string; full_name: string; phone_normalized: string; email: string | null; status: string; last_login_at: string | null; created_at: string }
+export interface PlatformAuditLog { id: string; actor_user_id: string | null; action: string; target_salon_id: string | null; entity_type: string; entity_id: string | null; details: unknown; ip_address: string | null; created_at: string }
 export interface PublicService { id: string; name_ar: string; name_en: string | null; description: string | null; price: Money; duration_minutes: number; category: { id: string; name_ar: string; name_en: string | null } | null }
 export interface PublicStaff { id: string; display_name: string; title: string | null; bio: string | null; photo_url: string | null; branch_id: string; service_ids: string[] }
 export interface PublicBranch { id: string; name: string; address_line: string | null; city: string | null; governorate: string | null; phone_normalized: string | null; timezone: string; working_hours: { day_of_week: number; start_minute: number; end_minute: number }[] }

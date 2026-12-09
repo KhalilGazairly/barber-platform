@@ -124,12 +124,12 @@ export class Http {
   }
 
   async get<T>(path: string, query?: Query, opts: { auth?: boolean; salon?: boolean } = {}) { return (await this.raw<T>('GET', path, { query, ...opts })).data; }
-  async page<T>(path: string, query?: Query): Promise<Page<T>> {
-    const r = await this.raw<T[]>('GET', path, { query });
+  async page<T>(path: string, query?: Query, opts: { auth?: boolean; salon?: boolean } = {}): Promise<Page<T>> {
+    const r = await this.raw<T[]>('GET', path, { query, ...opts });
     return { items: r.data, meta: r.meta! };
   }
   async post<T>(path: string, body: unknown = {}, opts: { auth?: boolean; salon?: boolean } = {}) { return (await this.raw<T>('POST', path, { body, ...opts })).data; }
   async put<T>(path: string, body: unknown = {}) { return (await this.raw<T>('PUT', path, { body })).data; }
-  async patch<T>(path: string, body: unknown = {}) { return (await this.raw<T>('PATCH', path, { body })).data; }
+  async patch<T>(path: string, body: unknown = {}, opts: { auth?: boolean; salon?: boolean } = {}) { return (await this.raw<T>('PATCH', path, { body, ...opts })).data; }
   async del<T>(path: string) { return (await this.raw<T>('DELETE', path)).data; }
 }
