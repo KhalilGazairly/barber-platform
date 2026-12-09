@@ -17,3 +17,6 @@ web-build/
 # local Redis snapshots
 dump.rdb
 *.rdb
+
+# Uploaded files written by the local storage driver
+var/

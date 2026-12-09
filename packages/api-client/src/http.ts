@@ -15,6 +15,9 @@ export class MemoryTokenStore implements TokenStore {
 }
 
 /** Typed API error with the server's stable code (see ERROR_CODES). */
+/** A browser Blob/File, or a React Native local file reference. */
+export type UploadFile = Blob | { uri: string; name: string; type: string };
+
 export class ApiError extends Error {
   constructor(public readonly status: number, public readonly code: string, message: string, public readonly details?: unknown, public readonly requestId?: string) {
     super(message);
@@ -85,10 +88,11 @@ export class Http {
     return this.refreshing;
   }
 
-  async raw<T>(method: string, path: string, opts: { body?: unknown; query?: Query; auth?: boolean; salon?: boolean } = {}): Promise<{ data: T; meta?: PaginationMeta }> {
+  async raw<T>(method: string, path: string, opts: { body?: unknown; form?: FormData; query?: Query; auth?: boolean; salon?: boolean } = {}): Promise<{ data: T; meta?: PaginationMeta }> {
     const send = async (token?: string) => {
       const headers: Record<string, string> = { Accept: 'application/json' };
-      if (opts.body !== undefined) headers['Content-Type'] = 'application/json';
+      // multipart: the runtime sets Content-Type with the boundary itself
+      if (opts.body !== undefined && !opts.form) headers['Content-Type'] = 'application/json';
       if (token) headers.Authorization = `Bearer ${token}`;
       const salon = opts.salon === false ? undefined : this.o.salonId?.();
       if (salon) headers['X-Salon-Id'] = salon;
@@ -96,7 +100,7 @@ export class Http {
       if (lang) headers['Accept-Language'] = lang;
       try {
         return await this.fetch(`${this.o.baseUrl}${path}${toQueryString(opts.query)}`, {
-          method, headers, body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
+          method, headers, body: opts.form ?? (opts.body === undefined ? undefined : JSON.stringify(opts.body)),
         });
       } catch (e) {
         throw ApiError.network(e);
@@ -132,4 +136,12 @@ export class Http {
   async put<T>(path: string, body: unknown = {}) { return (await this.raw<T>('PUT', path, { body })).data; }
   async patch<T>(path: string, body: unknown = {}, opts: { auth?: boolean; salon?: boolean } = {}) { return (await this.raw<T>('PATCH', path, { body, ...opts })).data; }
   async del<T>(path: string) { return (await this.raw<T>('DELETE', path)).data; }
+  /** PUT one file as multipart field `file`. */
+  async upload<T>(path: string, file: UploadFile) {
+    const form = new FormData();
+    if (typeof Blob !== 'undefined' && file instanceof Blob) form.append('file', file, (file as File).name ?? 'image');
+    // React Native's FormData takes { uri, name, type } for a local file
+    else form.append('file', file as unknown as Blob);
+    return (await this.raw<T>('PUT', path, { form })).data;
+  }
 }

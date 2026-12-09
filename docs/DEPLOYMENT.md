@@ -49,7 +49,11 @@ Never commit real values — `.env.example` documents every key.
 | `FCM_SERVICE_ACCOUNT_BASE64` | base64 of the Firebase service-account JSON |
 | `JOBS_ENABLED` | `true` on worker replicas, `false` elsewhere |
 | `CORS_ORIGINS` | the admin dashboard origin(s), comma separated (mobile apps don't need CORS) |
-| `S3_*` | reserved for file uploads (not used by the current release) |
+| `STORAGE_DRIVER` | `s3` (`local` is rejected in production) |
+| `S3_BUCKET`, `S3_REGION` | the bucket for logos and staff photos. Objects are written under `salons/<salon_id>/…` with immutable cache headers; the bucket (or a CDN in front of it) must allow public read of those keys |
+| `S3_ENDPOINT`, `S3_FORCE_PATH_STYLE` | only for S3-compatible stores (MinIO, Cloudflare R2, DigitalOcean Spaces); MinIO needs `S3_FORCE_PATH_STYLE=true` |
+| `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | omit to use the instance/task IAM role |
+| `PUBLIC_UPLOADS_URL` | public base URL the stored keys are served from, e.g. `https://cdn.example.com` (required with `s3`) |
 
 ## 3. API
 

@@ -39,6 +39,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
         : status === 401 ? ERROR_CODES.UNAUTHENTICATED
         : status === 403 ? ERROR_CODES.FORBIDDEN
         : status === 400 ? ERROR_CODES.VALIDATION_FAILED
+        : status === 413 ? ERROR_CODES.FILE_TOO_LARGE
         : 'HTTP_ERROR';
     }
 

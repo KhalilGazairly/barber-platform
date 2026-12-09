@@ -29,6 +29,24 @@ describe('Http', () => {
     }
   });
 
+  it('uploads a file as multipart without forcing a JSON content type', async () => {
+    const tokens = new MemoryTokenStore();
+    tokens.set(pair(1));
+    const fetchImpl = jest.fn(async (_url: RequestInfo | URL, init?: RequestInit) => {
+      expect(init!.method).toBe('PUT');
+      expect((init!.headers as Record<string, string>)['Content-Type']).toBeUndefined();
+      const form = init!.body as FormData;
+      expect(form).toBeInstanceOf(FormData);
+      const file = form.get('file') as File;
+      expect(file.name).toBe('logo.png');
+      expect(await file.text()).toBe('png-bytes');
+      return json(200, { data: { logo_url: 'https://cdn/x.webp' } });
+    });
+    const http = new Http({ baseUrl: 'http://api/api/v1', tokens, salonId: () => 's1', fetchImpl: fetchImpl as typeof fetch });
+    const file = new File(['png-bytes'], 'logo.png', { type: 'image/png' });
+    await expect(http.upload('/salons/current/logo', file)).resolves.toEqual({ logo_url: 'https://cdn/x.webp' });
+  });
+
   it('maps error bodies to ApiError with the server code', async () => {
     const http = new Http({ baseUrl: '', tokens: new MemoryTokenStore(), fetchImpl: (async () => json(409, { error: { code: 'SLOT_UNAVAILABLE', message: 'taken', request_id: 'req-1' } })) as typeof fetch });
     const err = await http.post('/b', {}).catch((e) => e);

@@ -1,6 +1,6 @@
 import type { z } from 'zod';
 import type * as V from '@barber/validation';
-import { Http, HttpOptions, MemoryTokenStore, TokenPair, TokenStore } from './http';
+import { Http, HttpOptions, MemoryTokenStore, TokenPair, TokenStore, UploadFile } from './http';
 import type * as T from './types';
 
 export * from './http';
@@ -38,13 +38,19 @@ export function createBusinessClient(o: BusinessClientOptions) {
       me: () => http.get<{ user: T.PublicUser; salons: T.Membership[] }>('/auth/me', undefined, { salon: false }),
     },
     salon: {
-      current: () => http.get<Record<string, unknown>>('/salons/current'),
+      current: () => http.get<Record<string, unknown> & { id: string; name: string; logo_url: string | null }>('/salons/current'),
       settings: () => http.get<Record<string, unknown>>('/salons/current/settings'),
       updateSettings: (b: In<typeof V.updateSalonSettingsSchema>) => http.patch('/salons/current/settings', b),
+      setLogo: (file: UploadFile) => http.upload<{ logo_url: string }>('/salons/current/logo', file),
+      removeLogo: () => http.del<{ logo_url: null }>('/salons/current/logo'),
     },
     branches: { list: () => http.get<T.Branch[]>('/branches') },
     services: { list: (q?: { branch_id?: string }) => http.get<T.Service[]>('/services', q) },
-    staff: { list: (q?: { branch_id?: string }) => http.get<T.Staff[]>('/staff', q) },
+    staff: {
+      list: (q?: { branch_id?: string }) => http.get<T.Staff[]>('/staff', q),
+      setPhoto: (sid: string, file: UploadFile) => http.upload<{ photo_url: string }>(`/staff/${id(sid)}/photo`, file),
+      removePhoto: (sid: string) => http.del<{ photo_url: null }>(`/staff/${id(sid)}/photo`),
+    },
     customers: {
       list: (q: { search?: string; page?: number; page_size?: number }) => http.page<T.Customer>('/customers', q),
       get: (cid: string) => http.get<T.Customer & { stats: T.CustomerStats }>(`/customers/${id(cid)}`),

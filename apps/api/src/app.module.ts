@@ -11,6 +11,8 @@ import { AuthModule } from './modules/auth/auth.module';
 import { BranchesModule } from './modules/branches/branches.module';
 import { HealthController } from './health.controller';
 import { MessagingModule } from './modules/messaging/messaging.module';
+import { MediaModule } from './modules/media/media.module';
+import { StorageModule } from './modules/storage/storage.module';
 import { PlatformAdminModule } from './modules/platform-admin/platform-admin.module';
 import { SaasModule } from './modules/saas/saas.module';
 import { SalonsModule } from './modules/salons/salons.module';
@@ -38,6 +40,8 @@ import { StaffModule } from './modules/staff/staff.module';
     ConfigModule,
     DatabaseModule,
     MessagingModule,
+    StorageModule,
+    MediaModule,
     AuditModule,
     AuthModule,
     SaasModule,

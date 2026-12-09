@@ -25,6 +25,7 @@ function Routes() {
       <Stack.Screen name="invoice/new" options={{ title: t('inv.new') }} />
       <Stack.Screen name="invoice/[id]" options={{ title: t('inv.title') }} />
       <Stack.Screen name="customer/[id]" options={{ title: '' }} />
+      <Stack.Screen name="photos" options={{ title: t('photos.title') }} />
     </Stack>
   );
 }

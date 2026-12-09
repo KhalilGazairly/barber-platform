@@ -1,5 +1,7 @@
 import { INestApplication, VersioningType } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import * as path from 'path';
+import express from 'express';
 import helmet from 'helmet';
 import { requestId } from './common/http/request-id.middleware';
 import { getEnv } from './config/env';
@@ -8,6 +10,13 @@ import { getEnv } from './config/env';
 export function configureApp(app: INestApplication): INestApplication {
   const env = getEnv();
   app.use(requestId);
+  // Local storage driver (development/tests): serve stored images at /uploads.
+  // Helmet's default CORP header would block the apps' <img> from another origin.
+  if (env.STORAGE_DRIVER === 'local') {
+    app.use('/uploads', helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }), express.static(path.resolve(process.cwd(), env.LOCAL_UPLOAD_DIR), {
+      fallthrough: false, immutable: true, maxAge: '365d', dotfiles: 'deny', index: false,
+    }));
+  }
   app.use(helmet());
   app.enableCors({
     origin: env.CORS_ORIGINS ? env.CORS_ORIGINS.split(',').map((s: string) => s.trim()) : false,

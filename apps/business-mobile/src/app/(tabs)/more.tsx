@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { PERMISSIONS } from '@barber/shared-types';
-import { Button, Card, Chip, Row, Screen, Section, StatusBadge, Text, formatMoney, formatTime, useI18n } from '@barber/mobile-core';
+import { View } from 'react-native';
+import { Button, Card, Chip, IconTile, Row, Screen, Section, StatusBadge, Text, formatMoney, formatTime, useI18n } from '@barber/mobile-core';
 import { api } from '../../lib/api';
 import { useSession } from '../../lib/session';
 import { useBranches } from '../../lib/use-catalog';
@@ -23,6 +24,17 @@ export default function More() {
         <Text muted>{s.user?.full_name} · {s.membership?.role}</Text>
         {s.memberships.length > 1 ? <Button variant="ghost" title={t('login.pickSalon')} onPress={async () => { await s.selectSalon(''); router.replace('/select'); }} /> : null}
       </Section>
+      {s.can(PERMISSIONS.SALON_UPDATE) || s.can(PERMISSIONS.STAFF_MANAGE) ? (
+        <Card onPress={() => router.push('/photos')}>
+          <Row style={{ gap: 12 }} >
+            <IconTile name="images-outline" />
+            <View style={{ flex: 1 }}>
+              <Text bold testID="photos-entry">{t('photos.entry')}</Text>
+              <Text variant="caption" muted>{t('photos.entryHint')}</Text>
+            </View>
+          </Row>
+        </Card>
+      ) : null}
       {!s.membership?.branch_id && (branches.data?.length ?? 0) > 1 ? (
         <Section title={t('branch.title')}>
           <Row wrap>

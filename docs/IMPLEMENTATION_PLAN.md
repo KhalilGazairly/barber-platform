@@ -37,7 +37,7 @@ Thirteen phases, each delivered as DB migration + API + client + tests. A phase 
 
 | Item | Notes |
 |---|---|
-| File uploads (S3) | `file_uploads` table and MinIO in docker-compose exist; no upload endpoints or client pickers yet (logos, staff photos, receipts) |
+| File attachments | Salon logos and staff photos are done (local or S3 storage, business-app screen). Receipts/other attachments are not; the S3 driver has unit tests only and has not been run against a live S3/MinIO server in CI |
 | Plan feature flags | plan `features` (memberships, campaigns…) are stored but not enforced; branch/staff limits are enforced |
 | Business app coverage | the app covers dashboard, appointments, queue, customers and POS. Catalogue management (services, staff, hours, commission rules, loyalty/membership setup, campaigns, expenses, inventory, payouts, detailed reports, refunds) is available in the API but has no screens yet |
 | Customer app | reschedule from the app, notifications inbox screen, salon reviews list |

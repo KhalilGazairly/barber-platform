@@ -6,3 +6,4 @@ export * from './ui/components';
 export * from './ui/fonts';
 export * from './ui/motion';
 export * from './ui/brand';
+export * from './ui/dialogs';

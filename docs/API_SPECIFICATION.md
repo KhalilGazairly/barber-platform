@@ -30,7 +30,8 @@ This file summarises the conventions and lists every endpoint (generated from th
 `SALON_CONTEXT_REQUIRED`, `SALON_INACTIVE`, `SUBSCRIPTION_INACTIVE`, `PLAN_LIMIT_REACHED`, `SLOT_UNAVAILABLE`,
 `OUTSIDE_WORKING_HOURS`, `SERVICE_NOT_PROVIDED`, `BOOKING_NOTICE_VIOLATION`, `INVALID_STATUS_TRANSITION`,
 `DUPLICATE_QUEUE_ENTRY`, `NO_ELIGIBLE_BARBER`, `QUEUE_CLOSED`, `INVOICE_NOT_EDITABLE`, `PAYMENT_EXCEEDS_BALANCE`,
-`REFUND_EXCEEDS_BALANCE`, `INSUFFICIENT_STOCK`, `INSUFFICIENT_POINTS`, `MEMBERSHIP_LIMIT_REACHED`, `IDEMPOTENCY_CONFLICT`
+`REFUND_EXCEEDS_BALANCE`, `INSUFFICIENT_STOCK`, `INSUFFICIENT_POINTS`, `MEMBERSHIP_LIMIT_REACHED`, `IDEMPOTENCY_CONFLICT`,
+`INVALID_IMAGE` (422), `FILE_TOO_LARGE` (413)
 (plus `NAME_REQUIRED` from customer sign-up). Defined in `packages/shared-types/src/api.ts`.
 
 ## Endpoints
@@ -62,6 +63,8 @@ This file summarises the conventions and lists every endpoint (generated from th
 | POST | `/salons` | Create an additional salon owned by the current user |
 | GET | `/salons/current` | List / read current |
 | PATCH | `/salons/current` | Update the current salon |
+| PUT | `/salons/current/logo` | Upload the salon logo (multipart field `file`; JPEG/PNG/WebP/HEIC ≤ 5 MB → 512 px WebP, metadata stripped). Returns `{ logo_url }` |
+| DELETE | `/salons/current/logo` | Remove the salon logo |
 | GET | `/salons/current/settings` | List / read settings |
 | PATCH | `/salons/current/settings` | Update settings |
 | GET | `/salons/current/members` | List / read members |
@@ -96,6 +99,8 @@ This file summarises the conventions and lists every endpoint (generated from th
 | POST | `/staff` | Create staff |
 | GET | `/staff/{id}` | Get one staff |
 | PATCH | `/staff/{id}` | Update staff |
+| PUT | `/staff/{id}/photo` | Upload a staff photo (multipart field `file`, same rules; 512×512 face-aware crop). Returns `{ photo_url }` |
+| DELETE | `/staff/{id}/photo` | Remove the staff photo |
 | POST | `/staff/{id}/transfer` | Transfer a barber to another branch history kept |
 | GET | `/staff/{id}/schedule` | List / read schedule |
 | PUT | `/staff/{id}/working-hours` | Replace working hours |

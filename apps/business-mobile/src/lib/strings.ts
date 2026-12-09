@@ -22,6 +22,10 @@ const ar: Dict = {
   'inv.applyReward': 'تطبيق', 'inv.pay': 'تسجيل دفعة', 'inv.amount': 'المبلغ', 'inv.reference': 'رقم مرجعي (اختياري)', 'inv.payments': 'المدفوعات',
   'inv.void': 'إلغاء الفاتورة', 'inv.voidReason': 'سبب الإلغاء', 'inv.create': 'إنشاء الفاتورة', 'inv.walkIn': 'عميل عابر', 'inv.remove': 'حذف',
   'pay.cash': 'نقدي', 'pay.card': 'بطاقة', 'pay.mobile_wallet': 'محفظة', 'pay.bank_transfer': 'تحويل بنكي',
+  'photos.title': 'الصور', 'photos.entry': 'شعار الصالون وصور الحلاقين', 'photos.entryHint': 'تظهر للعملاء في تطبيق الحجز',
+  'photos.logo': 'شعار الصالون', 'photos.barbers': 'صور الحلاقين', 'photos.choose': 'اختيار صورة', 'photos.camera': 'التقاط صورة',
+  'photos.remove': 'إزالة', 'photos.removeConfirm': 'إزالة الصورة؟', 'photos.saved': 'تم حفظ الصورة', 'photos.denied': 'اسمح للتطبيق بالوصول للصور من الإعدادات',
+  'photos.hint': 'صورة مربعة وواضحة للوجه تعطي أفضل نتيجة. الحد الأقصى ٥ ميجابايت.',
   'more.language': 'اللغة', 'more.salon': 'الصالون', 'more.recent': 'آخر الفواتير',
 };
 
@@ -47,6 +51,10 @@ const en: Dict = {
   'inv.applyReward': 'Apply', 'inv.pay': 'Record payment', 'inv.amount': 'Amount', 'inv.reference': 'Reference (optional)', 'inv.payments': 'Payments',
   'inv.void': 'Void invoice', 'inv.voidReason': 'Reason', 'inv.create': 'Create invoice', 'inv.walkIn': 'Walk-in customer', 'inv.remove': 'Remove',
   'pay.cash': 'Cash', 'pay.card': 'Card', 'pay.mobile_wallet': 'Wallet', 'pay.bank_transfer': 'Bank transfer',
+  'photos.title': 'Photos', 'photos.entry': 'Salon logo and barber photos', 'photos.entryHint': 'Customers see them in the booking app',
+  'photos.logo': 'Salon logo', 'photos.barbers': 'Barber photos', 'photos.choose': 'Choose photo', 'photos.camera': 'Take photo',
+  'photos.remove': 'Remove', 'photos.removeConfirm': 'Remove this photo?', 'photos.saved': 'Photo saved', 'photos.denied': 'Allow photo access in Settings',
+  'photos.hint': 'A clear, square face photo works best. Up to 5 MB.',
   'more.language': 'Language', 'more.salon': 'Salon', 'more.recent': 'Recent invoices',
 };
 

@@ -70,7 +70,7 @@ Defaults chosen where the brief was silent are listed in the [PRD §6](docs/PRD.
 
 ## Known limitations
 
-- File uploads (S3) are not implemented yet. This covers logos, photos and attachments.
+- Salon logos and staff photos can be uploaded from the business app (**More → Photos**). Other attachments (receipts) are not supported. In development files are stored on disk (`STORAGE_DRIVER=local`); production uses S3 or an S3-compatible store.
 - Plan feature flags are stored but not enforced. The branch and staff limits are enforced.
 - The business app has no screens yet for catalogue or setup management: services, staff and hours, commission rules, loyalty/membership setup, campaigns, inventory, expenses, payouts and refunds. These are API-only for now.
 - Production needs a real SMS gateway (`SMS_DRIVER=http`) and Firebase credentials (`PUSH_DRIVER=fcm`). iOS push through FCM also needs the Firebase iOS SDK.

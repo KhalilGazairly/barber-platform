@@ -30,11 +30,17 @@ export const apiEnvSchema = z
     SMS_SENDER_ID: z.string().optional(),
     PUSH_DRIVER: z.enum(['log', 'fcm']).default('log'),
     FCM_SERVICE_ACCOUNT_BASE64: z.string().optional(),
+    /** Where uploaded images live: `local` disk (development) or an S3-compatible bucket. */
+    STORAGE_DRIVER: z.enum(['local', 's3']).default('local'),
+    LOCAL_UPLOAD_DIR: z.string().default('var/uploads'),
+    /** Public base URL the stored files are served from (local default: this API's /uploads). */
+    PUBLIC_UPLOADS_URL: z.string().url().optional(),
     S3_ENDPOINT: z.string().optional(),
     S3_REGION: z.string().default('us-east-1'),
     S3_BUCKET: z.string().optional(),
     S3_ACCESS_KEY_ID: z.string().optional(),
     S3_SECRET_ACCESS_KEY: z.string().optional(),
+    S3_FORCE_PATH_STYLE: bool.default(false),
     JOBS_ENABLED: bool.default(true),
     CORS_ORIGINS: z.string().default(''),
   })
@@ -47,6 +53,12 @@ export const apiEnvSchema = z
     }
     if (env.PUSH_DRIVER === 'fcm' && !env.FCM_SERVICE_ACCOUNT_BASE64) {
       ctx.addIssue({ code: 'custom', path: ['FCM_SERVICE_ACCOUNT_BASE64'], message: 'FCM_SERVICE_ACCOUNT_BASE64 is required for the fcm push driver' });
+    }
+    if (env.NODE_ENV === 'production' && env.STORAGE_DRIVER === 'local') {
+      ctx.addIssue({ code: 'custom', path: ['STORAGE_DRIVER'], message: 'local storage is not allowed in production (containers are stateless): use s3' });
+    }
+    if (env.STORAGE_DRIVER === 's3' && (!env.S3_BUCKET || !env.PUBLIC_UPLOADS_URL)) {
+      ctx.addIssue({ code: 'custom', path: ['S3_BUCKET'], message: 'S3_BUCKET and PUBLIC_UPLOADS_URL are required for the s3 storage driver' });
     }
     if (env.SMS_DRIVER === 'http' && (!env.SMS_HTTP_URL || !env.SMS_HTTP_API_KEY)) {
       ctx.addIssue({ code: 'custom', path: ['SMS_HTTP_URL'], message: 'SMS_HTTP_URL and SMS_HTTP_API_KEY are required for the http driver' });

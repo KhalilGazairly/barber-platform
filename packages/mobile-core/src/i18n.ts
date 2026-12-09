@@ -66,6 +66,7 @@ export const commonDict: Record<Lang, Dict> = {
     'err.INSUFFICIENT_STOCK': 'الكمية غير متوفرة بالمخزون', 'err.SUBSCRIPTION_INACTIVE': 'اشتراك الصالون غير نشط', 'err.INVALID_CREDENTIALS': 'رقم الهاتف أو كلمة المرور غير صحيحة',
     'err.ACCOUNT_LOCKED': 'تم إيقاف الحساب مؤقتاً، حاول لاحقاً', 'err.FORBIDDEN': 'ليس لديك صلاحية', 'err.NETWORK_ERROR': 'تعذر الاتصال بالخادم',
     'err.INVALID_STATUS_TRANSITION': 'لا يمكن تنفيذ هذا الإجراء الآن',
+    'err.INVALID_IMAGE': 'الملف ليس صورة صالحة (JPEG أو PNG أو WebP أو HEIC)', 'err.FILE_TOO_LARGE': 'الصورة أكبر من ٥ ميجابايت',
   },
   en: {
     'common.retry': 'Retry', 'common.cancel': 'Cancel', 'common.confirm': 'Confirm', 'common.save': 'Save', 'common.next': 'Next',
@@ -85,6 +86,7 @@ export const commonDict: Record<Lang, Dict> = {
     'err.INSUFFICIENT_STOCK': 'Not enough stock', 'err.SUBSCRIPTION_INACTIVE': 'The salon subscription is inactive', 'err.INVALID_CREDENTIALS': 'Wrong phone number or password',
     'err.ACCOUNT_LOCKED': 'Account temporarily locked, try later', 'err.FORBIDDEN': 'You do not have permission', 'err.NETWORK_ERROR': 'Cannot reach the server',
     'err.INVALID_STATUS_TRANSITION': 'This action is not possible right now',
+    'err.INVALID_IMAGE': 'That file is not a valid image (JPEG, PNG, WebP or HEIC)', 'err.FILE_TOO_LARGE': 'The image is larger than 5 MB',
   },
 };
 
