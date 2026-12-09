@@ -28,6 +28,7 @@ export const apiEnvSchema = z
     SMS_HTTP_URL: z.string().optional(),
     SMS_HTTP_API_KEY: z.string().optional(),
     SMS_SENDER_ID: z.string().optional(),
+    PUSH_DRIVER: z.enum(['log', 'fcm']).default('log'),
     FCM_SERVICE_ACCOUNT_BASE64: z.string().optional(),
     S3_ENDPOINT: z.string().optional(),
     S3_REGION: z.string().default('us-east-1'),
@@ -40,6 +41,12 @@ export const apiEnvSchema = z
   .superRefine((env, ctx) => {
     if (env.NODE_ENV === 'production' && env.SMS_DRIVER === 'console') {
       ctx.addIssue({ code: 'custom', path: ['SMS_DRIVER'], message: 'console SMS driver is not allowed in production' });
+    }
+    if (env.NODE_ENV === 'production' && env.PUSH_DRIVER === 'log') {
+      ctx.addIssue({ code: 'custom', path: ['PUSH_DRIVER'], message: 'log push driver is not allowed in production' });
+    }
+    if (env.PUSH_DRIVER === 'fcm' && !env.FCM_SERVICE_ACCOUNT_BASE64) {
+      ctx.addIssue({ code: 'custom', path: ['FCM_SERVICE_ACCOUNT_BASE64'], message: 'FCM_SERVICE_ACCOUNT_BASE64 is required for the fcm push driver' });
     }
     if (env.SMS_DRIVER === 'http' && (!env.SMS_HTTP_URL || !env.SMS_HTTP_API_KEY)) {
       ctx.addIssue({ code: 'custom', path: ['SMS_HTTP_URL'], message: 'SMS_HTTP_URL and SMS_HTTP_API_KEY are required for the http driver' });

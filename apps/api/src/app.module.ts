@@ -20,6 +20,9 @@ import { QueueModule } from './modules/queue/queue.module';
 import { PosModule } from './modules/pos/pos.module';
 import { CommissionsModule } from './modules/commissions/commissions.module';
 import { LoyaltyModule } from './modules/loyalty/loyalty.module';
+import { MarketingModule } from './modules/marketing/marketing.module';
+import { ReportsModule } from './modules/reports/reports.module';
+import { JobsModule } from './modules/jobs/jobs.module';
 import { CustomersModule } from './modules/customers/customers.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { SchedulingModule } from './modules/scheduling/scheduling.module';
@@ -52,6 +55,9 @@ import { StaffModule } from './modules/staff/staff.module';
     CommissionsModule,
     LoyaltyModule,
     PosModule,
+    MarketingModule,
+    ReportsModule,
+    JobsModule,
   ],
   controllers: [HealthController],
   providers: [

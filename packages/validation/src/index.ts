@@ -11,3 +11,4 @@ export * from './queue';
 export * from './pos';
 export * from './commissions';
 export * from './loyalty';
+export * from './marketing';
