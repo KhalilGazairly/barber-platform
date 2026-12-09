@@ -22,6 +22,10 @@ function Routes() {
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="login" options={{ title: t('login.title') }} />
       <Stack.Screen name="register" options={{ title: '' }} />
+      <Stack.Screen name="forgot-password" options={{ title: '' }} />
+      <Stack.Screen name="setup/team" options={{ title: t('team.title') }} />
+      <Stack.Screen name="payouts/index" options={{ title: t('po.title') }} />
+      <Stack.Screen name="payouts/[id]" options={{ title: '' }} />
       <Stack.Screen name="select" options={{ title: '' }} />
       <Stack.Screen name="invoice/new" options={{ title: t('inv.new') }} />
       <Stack.Screen name="invoice/[id]" options={{ title: t('inv.title') }} />

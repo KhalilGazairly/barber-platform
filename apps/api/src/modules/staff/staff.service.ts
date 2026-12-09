@@ -24,6 +24,12 @@ export function assertWithinBranchHours(staff: WorkingPeriod[], branch: WorkingP
 
 const ACTIVE = ['pending', 'confirmed', 'checked_in', 'in_progress'] as const;
 
+/** Deactivates the user's membership in the salon only when it is a plain BARBER membership. */
+export async function deactivateBarberMembership(tx: Tx, salonId: string, userId: string): Promise<boolean> {
+  const r = await tx.user_salon_roles.updateMany({ where: { salon_id: salonId, user_id: userId, is_active: true, roles: { code: 'BARBER' } }, data: { is_active: false } });
+  return r.count > 0;
+}
+
 @Injectable()
 export class StaffService {
   constructor(private readonly db: TenantDb, private readonly audit: AuditService, private readonly limits: PlanLimitsService) {}
@@ -127,6 +133,8 @@ export class StaffService {
       });
       if (input.status === 'terminated') {
         await tx.staff_branch_history.updateMany({ where: { staff_id: id, ended_at: null }, data: { ended_at: new Date() } });
+        // a barber who leaves loses app access; owners and managers who also cut hair keep theirs
+        if (before.user_id) await deactivateBarberMembership(tx, ctx.salonId, before.user_id);
       }
       await this.audit.log(tx, { salonId: ctx.salonId, actorUserId: ctx.userId, action: 'staff.updated', entityType: 'staff', entityId: id, before, after: updated, meta });
     });
@@ -152,6 +160,10 @@ export class StaffService {
         data: { salon_id: ctx.salonId, staff_id: id, branch_id: input.branch_id, started_at: now, reason: input.reason ?? 'transfer', changed_by_user_id: ctx.userId },
       });
       await tx.staff.update({ where: { id }, data: { branch_id: input.branch_id } });
+      // A barber's login follows them: a branch-limited membership moves to the new branch (salon-wide ones stay salon-wide).
+      if (s.user_id) {
+        await tx.user_salon_roles.updateMany({ where: { salon_id: ctx.salonId, user_id: s.user_id, branch_id: { not: null } }, data: { branch_id: input.branch_id } });
+      }
       await tx.staff_working_hours.deleteMany({ where: { staff_id: id } });
       if (input.working_hours?.length) {
         await tx.staff_working_hours.createMany({ data: input.working_hours.map((h) => ({ ...h, salon_id: ctx.salonId, staff_id: id })) });

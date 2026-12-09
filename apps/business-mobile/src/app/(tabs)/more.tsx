@@ -6,16 +6,19 @@ import { Button, Card, Chip, IconTile, Row, Screen, Section, StatusBadge, Text, 
 import { api } from '../../lib/api';
 import { useSession } from '../../lib/session';
 import { useBranches } from '../../lib/use-catalog';
+import { useMe } from '../../lib/use-me';
 
 const SETUP_PERMS = [
   PERMISSIONS.SERVICES_MANAGE, PERMISSIONS.STAFF_MANAGE, PERMISSIONS.BRANCHES_MANAGE, PERMISSIONS.SETTINGS_UPDATE, PERMISSIONS.COMMISSIONS_MANAGE,
-  PERMISSIONS.LOYALTY_MANAGE, PERMISSIONS.MEMBERSHIPS_MANAGE, PERMISSIONS.SALON_UPDATE,
+  PERMISSIONS.LOYALTY_MANAGE, PERMISSIONS.MEMBERSHIPS_MANAGE, PERMISSIONS.SALON_UPDATE, PERMISSIONS.MEMBERS_MANAGE,
 ];
 
 export default function More() {
   const { t, lang, setLang } = useI18n();
   const s = useSession();
   const branches = useBranches();
+  const me = useMe();
+  const ownOnly = !s.can(PERMISSIONS.COMMISSIONS_READ) && s.can(PERMISSIONS.COMMISSIONS_READ_OWN);
   const recent = useQuery({
     queryKey: ['invoices', 'recent', s.branchId],
     queryFn: () => api.pos.list({ branch_id: s.branchId!, page: 1, page_size: 10 }),
@@ -26,7 +29,7 @@ export default function More() {
     <Screen>
       <Section title={t('more.salon')}>
         <Text bold>{s.membership?.salon_name}</Text>
-        <Text muted>{s.user?.full_name} · {s.membership?.role}</Text>
+        <Text muted>{s.user?.full_name} · {s.membership?.role ? t(`role.${s.membership.role}`) : ''}</Text>
         {s.memberships.length > 1 ? <Button variant="ghost" title={t('login.pickSalon')} onPress={async () => { await s.selectSalon(''); router.replace('/select'); }} /> : null}
       </Section>
       {SETUP_PERMS.some((p) => s.can(p)) ? (
@@ -39,6 +42,14 @@ export default function More() {
             </View>
           </Row>
         </Card>
+      ) : null}
+      {s.can(PERMISSIONS.COMMISSIONS_READ) ? (
+        <Entry icon="cash-outline" title={t('po.title')} hint={t('po.entryHint')} testID="payouts-entry" onPress={() => router.push('/payouts')} />
+      ) : null}
+      {ownOnly ? (
+        me.data?.my_staff_id
+          ? <Entry icon="wallet-outline" title={t('earn.title')} hint={t('earn.entryHint')} testID="earnings-entry" onPress={() => router.push(`/payouts/${me.data!.my_staff_id}`)} />
+          : me.data ? <Text variant="caption" muted>{t('earn.noStaff')}</Text> : null
       ) : null}
       {!s.membership?.branch_id && (branches.data?.length ?? 0) > 1 ? (
         <Section title={t('branch.title')}>
@@ -68,5 +79,19 @@ export default function More() {
       ) : null}
       <Button variant="danger" title={t('common.signOut')} onPress={async () => { await s.signOut(); router.replace('/login'); }} />
     </Screen>
+  );
+}
+
+function Entry({ icon, title, hint, onPress, testID }: { icon: 'cash-outline' | 'wallet-outline'; title: string; hint: string; onPress: () => void; testID: string }) {
+  return (
+    <Card onPress={onPress}>
+      <Row style={{ gap: 12 }}>
+        <IconTile name={icon} />
+        <View style={{ flex: 1 }}>
+          <Text bold testID={testID}>{title}</Text>
+          <Text variant="caption" muted>{hint}</Text>
+        </View>
+      </Row>
+    </Card>
   );
 }

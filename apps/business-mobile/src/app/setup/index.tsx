@@ -27,6 +27,7 @@ export default function SetupHub() {
     { href: '/setup/commissions', icon: 'pie-chart-outline', title: t('setup.commissions'), hint: t('setup.commissionsHint'), perm: [PERMISSIONS.COMMISSIONS_MANAGE], testID: 'setup-commissions' },
     { href: '/setup/loyalty', icon: 'gift-outline', title: t('setup.loyalty'), hint: t('setup.loyaltyHint'), perm: [PERMISSIONS.LOYALTY_MANAGE], testID: 'setup-loyalty' },
     { href: '/setup/memberships', icon: 'card-outline', title: t('setup.memberships'), hint: t('setup.membershipsHint'), perm: [PERMISSIONS.MEMBERSHIPS_MANAGE], testID: 'setup-memberships' },
+    { href: '/setup/team', icon: 'key-outline', title: t('team.title'), hint: t('team.entryHint'), perm: [PERMISSIONS.MEMBERS_MANAGE], testID: 'setup-team' },
     { href: '/photos', icon: 'images-outline', title: t('setup.photos'), hint: t('photos.entryHint'), perm: [PERMISSIONS.SALON_UPDATE, PERMISSIONS.STAFF_MANAGE], testID: 'setup-photos' },
   ];
   const visible = items.filter((i) => i.perm.some((p) => s.can(p)));

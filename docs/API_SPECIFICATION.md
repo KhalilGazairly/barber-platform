@@ -102,6 +102,9 @@ This file summarises the conventions and lists every endpoint (generated from th
 | PUT | `/staff/{id}/photo` | Upload a staff photo (multipart field `file`, same rules; 512×512 face-aware crop). Returns `{ photo_url }` |
 | DELETE | `/staff/{id}/photo` | Remove the staff photo |
 | POST | `/staff/{id}/transfer` | Transfer a barber to another branch history kept |
+| GET | `/staff/{id}/account` | The barber's sign-in: `{ user_id, member_id, role, is_active, phone, last_login_at }` or `null` (`staff.manage`) |
+| POST | `/staff/{id}/account` | Create or link the barber's sign-in `{ phone, temporary_password? }` (`staff.manage` + `members.manage`). A new phone becomes a BARBER member scoped to the barber's branch and gets a temporary password (returned once, never logged); an existing member keeps their role. 409 if the barber or the phone is already linked, 422 if terminated |
+| DELETE | `/staff/{id}/account` | Unlink the sign-in and deactivate a BARBER membership; earnings and history stay. You cannot unlink yourself |
 | GET | `/staff/{id}/schedule` | List / read schedule |
 | PUT | `/staff/{id}/working-hours` | Replace working hours |
 | PUT | `/staff/{id}/services` | Update service |
@@ -206,6 +209,7 @@ This file summarises the conventions and lists every endpoint (generated from th
 | GET | `/commission-rules` | List / read commission rules |
 | POST | `/commission-rules` | Create a rule (barber+service, barber, service or salon default) |
 | PATCH | `/commission-rules/{id}` | End or deactivate a rule |
+| GET | `/commissions/summary` | Per-barber commission for `from`/`to` (Cairo dates): earned, reversed, net, paid out, unpaid; branch-scoped for branch members (`commissions.read`) |
 | GET | `/staff/{id}/commissions` | List / read commissions |
 | GET | `/commission-payouts` | List / read commission payouts |
 | POST | `/commission-payouts` | Settle all unpaid commission of a barber for a period |

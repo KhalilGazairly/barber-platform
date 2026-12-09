@@ -113,3 +113,24 @@ export interface MembershipPlan {
   id: string; name_ar: string; name_en: string | null; description: string | null; price: Money; billing_type: 'one_time' | 'monthly'; duration_days: number; is_active: boolean;
   membership_plan_items: { service_id: string; quantity: number | null }[];
 }
+
+/* ---- team and commission payouts ---- */
+export type MemberRole = 'OWNER' | 'MANAGER' | 'RECEPTIONIST' | 'BARBER';
+export interface Member { id: string; user_id: string; role: MemberRole; branch_id: string | null; is_active: boolean; full_name: string; phone: string; created_at: string }
+export interface StaffAccount { user_id: string; member_id: string | null; role: MemberRole | null; is_active: boolean; phone: string | null; last_login_at: string | null }
+export interface LinkedAccount { user_id: string; role: MemberRole; phone: string; temporary_password?: string }
+export interface CommissionTotals { earned: Money; reversed: Money; net: Money; paid_out: Money; unpaid: Money }
+export interface CommissionSummary {
+  period: { from: string; to: string };
+  staff: { staff: { id: string; display_name: string; photo_url: string | null; status: string; branch_id: string }; services: number; totals: CommissionTotals }[];
+  totals: { net: Money; paid_out: Money; unpaid: Money };
+}
+export interface CommissionTxn {
+  id: string; type: 'earning' | 'reversal'; amount: Money; base_amount: Money; rate_value: Money; calculation_type: 'percentage' | 'fixed';
+  earned_at: string; invoice_id: string; invoice_number: string | null; description_ar: string; description_en: string | null; payout_id: string | null;
+}
+export interface StaffCommissions { staff: { id: string; display_name: string }; period: { from: string; to: string }; totals: CommissionTotals; transactions: CommissionTxn[] }
+export interface CommissionPayout {
+  id: string; staff_id: string; period_start: string; period_end: string; total_amount: Money; status: 'paid' | 'voided'; method: PaymentMethod;
+  reference: string | null; notes: string | null; paid_at: string; voided_at: string | null; void_reason: string | null; created_at: string;
+}

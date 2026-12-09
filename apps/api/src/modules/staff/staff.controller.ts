@@ -1,8 +1,8 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Put, Query } from '@nestjs/common';
-import { ApiBearerAuth, ApiHeader, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, Put, Query } from '@nestjs/common';
+import { ApiBearerAuth, ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { PERMISSIONS } from '@barber/shared-types';
 import {
-  CreateStaffInput, CreateTimeOffInput, ScheduleQuery, SetStaffServicesInput, SetWorkingHoursInput, StaffListQuery,
+  CreateStaffInput, CreateTimeOffInput, StaffAccountInput, staffAccountSchema, ScheduleQuery, SetStaffServicesInput, SetWorkingHoursInput, StaffListQuery,
   TransferStaffInput, UpdateStaffInput, createStaffSchema, createTimeOffSchema, scheduleQuery, setStaffServicesSchema,
   setWorkingHoursSchema, staffListQuery, transferStaffSchema, updateStaffSchema,
 } from '@barber/validation';
@@ -10,13 +10,36 @@ import { RequestMeta, TenantContext } from '../../common/auth-context';
 import { ReqMeta, RequireActiveSubscription, RequireAnyPermission, RequirePermissions, Tenant } from '../../common/decorators/auth.decorators';
 import { ApiZodBody, ApiZodQuery, zod } from '../../common/validation/zod';
 import { StaffService } from './staff.service';
+import { StaffAccountService } from './staff-account.service';
 
 @ApiTags('staff')
 @ApiBearerAuth()
 @ApiHeader({ name: 'X-Salon-Id', required: true })
 @Controller('staff')
 export class StaffController {
-  constructor(private readonly svc: StaffService) {}
+  constructor(private readonly svc: StaffService, private readonly accounts: StaffAccountService) {}
+
+  @RequirePermissions(PERMISSIONS.STAFF_MANAGE)
+  @Get(':id/account')
+  @ApiOperation({ summary: "The barber's login account, or null" })
+  account(@Tenant() ctx: TenantContext, @Param('id', ParseUUIDPipe) id: string) {
+    return this.accounts.account(ctx, id);
+  }
+
+  @RequirePermissions(PERMISSIONS.STAFF_MANAGE, PERMISSIONS.MEMBERS_MANAGE)
+  @Post(':id/account')
+  @ApiOperation({ summary: 'Give the barber a login (BARBER, own branch) or link an existing member; a new account gets a temporary password returned once' })
+  @ApiZodBody(staffAccountSchema)
+  linkAccount(@Tenant() ctx: TenantContext, @Param('id', ParseUUIDPipe) id: string, @Body(zod(staffAccountSchema)) body: StaffAccountInput, @ReqMeta() meta: RequestMeta) {
+    return this.accounts.link(ctx, id, body, meta);
+  }
+
+  @RequirePermissions(PERMISSIONS.STAFF_MANAGE, PERMISSIONS.MEMBERS_MANAGE)
+  @Delete(':id/account')
+  @ApiOperation({ summary: 'Unlink the login; a BARBER membership is deactivated' })
+  unlinkAccount(@Tenant() ctx: TenantContext, @Param('id', ParseUUIDPipe) id: string, @ReqMeta() meta: RequestMeta) {
+    return this.accounts.unlink(ctx, id, meta);
+  }
 
   @RequirePermissions(PERMISSIONS.STAFF_READ)
   @Get()

@@ -56,6 +56,14 @@ export const setStaffServicesSchema = z.object({
 });
 export type SetStaffServicesInput = z.infer<typeof setStaffServicesSchema>;
 
+/** Give a barber their own login (role BARBER, limited to the barber's branch) or link an existing member. */
+export const staffAccountSchema = z.object({
+  phone,
+  /** Initial password for a new account; omitted, the API generates one and returns it once. */
+  temporary_password: z.string().min(8).max(128).optional(),
+});
+export type StaffAccountInput = z.infer<typeof staffAccountSchema>;
+
 export const scheduleQuery = z.object({ from: isoDate, to: isoDate });
 export type ScheduleQuery = z.infer<typeof scheduleQuery>;
 

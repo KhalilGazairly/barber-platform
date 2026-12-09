@@ -2,6 +2,30 @@ import { Dict } from '@barber/mobile-core';
 
 /** Strings of the salon setup screens (More → Salon setup). */
 export const setupAr: Dict = {
+  'pw.title': 'تعيين كلمة المرور', 'pw.link': 'نسيت كلمة المرور؟ أو أول دخول', 'pw.hint': 'أدخل رقمك المسجل في الصالون وسنرسل لك كوداً',
+  'pw.new': 'كلمة المرور الجديدة (٨ أحرف على الأقل)', 'pw.submit': 'حفظ والدخول',
+
+  'acct.title': 'حساب الدخول للتطبيق', 'acct.none': 'لا يملك حساب دخول. أنشئ له حساباً ليرى مواعيده وطابوره وعمولاته.',
+  'acct.phone': 'موبايل الحلاق', 'acct.create': 'إنشاء حساب دخول', 'acct.tempTitle': 'كلمة المرور المؤقتة',
+  'acct.tempBody': 'أرسلها للحلاق مرة واحدة، ولن تظهر مرة أخرى. يمكنه تغييرها من "نسيت كلمة المرور" في شاشة الدخول.',
+  'acct.existing': 'هذا الرقم مسجل بالفعل، سيدخل بكلمة المرور الخاصة به.', 'acct.share': 'مشاركة', 'acct.shareMsg': 'دخولك لتطبيق {salon}: الرقم {phone} وكلمة المرور {password}',
+  'acct.linked': 'مرتبط بالرقم {phone}', 'acct.lastLogin': 'آخر دخول: {d}', 'acct.never': 'لم يدخل بعد', 'acct.disabled': 'الحساب موقوف',
+  'acct.unlink': 'إلغاء الدخول', 'acct.unlinkConfirm': 'سيفقد الحلاق الوصول للتطبيق. تبقى مواعيده وعمولاته محفوظة.',
+
+  'role.OWNER': 'المالك', 'role.MANAGER': 'مدير', 'role.RECEPTIONIST': 'استقبال', 'role.BARBER': 'حلاق',
+  'team.title': 'الفريق والصلاحيات', 'team.hint': 'المديرون وموظفو الاستقبال. حسابات الحلاقين تُنشأ من شاشة الحلاق.', 'team.entryHint': 'المديرون والاستقبال وصلاحياتهم',
+  'team.add': 'إضافة عضو', 'team.name': 'الاسم', 'team.phone': 'الموبايل', 'team.role': 'الدور', 'team.branch': 'الفرع', 'team.allBranches': 'كل الفروع',
+  'team.active': 'الحساب مفعّل', 'team.you': 'أنت', 'team.added': 'تمت الإضافة', 'team.invalid': 'اكتب الاسم ورقم موبايل صحيح',
+
+  'po.title': 'صرف العمولات', 'po.entryHint': 'المستحق لكل حلاق وتسجيل ما تم صرفه', 'po.thisMonth': 'هذا الشهر', 'po.lastMonth': 'الشهر الماضي',
+  'po.last7': 'آخر ٧ أيام', 'po.net': 'المستحق', 'po.paid': 'تم صرفه', 'po.unpaid': 'المتبقي', 'po.services': '{n} خدمة',
+  'po.payNow': 'صرف {amount}', 'po.method': 'طريقة الصرف', 'po.reference': 'رقم مرجعي (اختياري)', 'po.notes': 'ملاحظة (اختياري)',
+  'po.confirm': 'تسجيل صرف {amount} لـ {name}؟', 'po.done': 'تم تسجيل الصرف', 'po.ledger': 'تفاصيل العمولة', 'po.history': 'مرات الصرف',
+  'po.void': 'إلغاء الصرف', 'po.voidReason': 'سبب الإلغاء', 'po.voided': 'ملغي', 'po.reversal': 'استرداد', 'po.paidBadge': 'مصروف',
+  'po.empty': 'لا توجد عمولات في هذه الفترة', 'po.emptyBody': 'تُحسب العمولة عند دفع الفاتورة بالكامل حسب قواعد العمولة',
+  'po.period': '{from} ← {to}',
+  'earn.title': 'عمولاتي', 'earn.entryHint': 'ما كسبته وما تم صرفه لك', 'earn.month': 'عمولتك هذا الشهر', 'earn.noStaff': 'حسابك غير مرتبط بحلاق بعد. اطلب من صاحب الصالون ربطه.',
+
   'reg.title': 'سجّل صالونك', 'reg.link': 'صالون جديد؟ سجّل مجاناً', 'reg.haveAccount': 'لديك حساب؟ تسجيل الدخول',
   'reg.phoneHint': 'سنرسل كود تأكيد على هذا الرقم', 'reg.send': 'إرسال الكود', 'reg.code': 'كود التأكيد (٦ أرقام)', 'reg.verify': 'تأكيد',
   'reg.resend': 'إعادة الإرسال', 'reg.owner': 'اسمك', 'reg.password': 'كلمة المرور (٨ أحرف على الأقل)', 'reg.salonName': 'اسم الصالون',
@@ -73,6 +97,30 @@ export const setupAr: Dict = {
 };
 
 export const setupEn: Dict = {
+  'pw.title': 'Set your password', 'pw.link': 'Forgot password? Or first sign-in', 'pw.hint': "Enter the number the salon registered and we'll send a code",
+  'pw.new': 'New password (at least 8 characters)', 'pw.submit': 'Save and sign in',
+
+  'acct.title': 'App sign-in', 'acct.none': 'No sign-in yet. Create one so they can see their appointments, queue and commission.',
+  'acct.phone': "Barber's mobile", 'acct.create': 'Create sign-in', 'acct.tempTitle': 'Temporary password',
+  'acct.tempBody': 'Send it to the barber once; it will not be shown again. They can change it with "Forgot password" on the sign-in screen.',
+  'acct.existing': 'This number already has an account; they sign in with their own password.', 'acct.share': 'Share', 'acct.shareMsg': 'Your {salon} app sign-in: number {phone}, password {password}',
+  'acct.linked': 'Linked to {phone}', 'acct.lastLogin': 'Last sign-in: {d}', 'acct.never': 'Has not signed in yet', 'acct.disabled': 'Account disabled',
+  'acct.unlink': 'Remove sign-in', 'acct.unlinkConfirm': 'The barber loses app access. Their appointments and commission stay.',
+
+  'role.OWNER': 'Owner', 'role.MANAGER': 'Manager', 'role.RECEPTIONIST': 'Receptionist', 'role.BARBER': 'Barber',
+  'team.title': 'Team and access', 'team.hint': 'Managers and receptionists. Barber sign-ins are created from the barber screen.', 'team.entryHint': 'Managers, reception and their access',
+  'team.add': 'Add member', 'team.name': 'Name', 'team.phone': 'Mobile', 'team.role': 'Role', 'team.branch': 'Branch', 'team.allBranches': 'All branches',
+  'team.active': 'Account active', 'team.you': 'You', 'team.added': 'Added', 'team.invalid': 'Enter a name and a valid mobile number',
+
+  'po.title': 'Commission payouts', 'po.entryHint': "Each barber's due commission and what was paid", 'po.thisMonth': 'This month', 'po.lastMonth': 'Last month',
+  'po.last7': 'Last 7 days', 'po.net': 'Earned', 'po.paid': 'Paid out', 'po.unpaid': 'Due', 'po.services': '{n} services',
+  'po.payNow': 'Pay {amount}', 'po.method': 'Paid by', 'po.reference': 'Reference (optional)', 'po.notes': 'Note (optional)',
+  'po.confirm': 'Record a payout of {amount} to {name}?', 'po.done': 'Payout recorded', 'po.ledger': 'Commission details', 'po.history': 'Payouts',
+  'po.void': 'Void payout', 'po.voidReason': 'Reason', 'po.voided': 'Voided', 'po.reversal': 'Refund', 'po.paidBadge': 'Paid',
+  'po.empty': 'No commission in this period', 'po.emptyBody': 'Commission is earned when an invoice is fully paid, by the commission rules',
+  'po.period': '{from} → {to}',
+  'earn.title': 'My commission', 'earn.entryHint': 'What you earned and what was paid to you', 'earn.month': 'Your commission this month', 'earn.noStaff': 'Your account is not linked to a barber yet. Ask the salon owner to link it.',
+
   'reg.title': 'Register your salon', 'reg.link': 'New salon? Register free', 'reg.haveAccount': 'Have an account? Sign in',
   'reg.phoneHint': "We'll send a confirmation code to this number", 'reg.send': 'Send code', 'reg.code': 'Confirmation code (6 digits)', 'reg.verify': 'Confirm',
   'reg.resend': 'Resend', 'reg.owner': 'Your name', 'reg.password': 'Password (at least 8 characters)', 'reg.salonName': 'Salon name',

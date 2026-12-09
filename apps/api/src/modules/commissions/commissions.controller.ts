@@ -21,6 +21,12 @@ const payoutsQuery = z.object({ staff_id: z.uuid().optional() });
 export class CommissionsController {
   constructor(private readonly svc: CommissionsService) {}
 
+  @RequirePermissions(PERMISSIONS.COMMISSIONS_READ) @Get('commissions/summary') @ApiZodQuery(commissionQuery)
+  @ApiOperation({ summary: 'Per-barber earned, reversed, paid out and unpaid commission for a period' })
+  summary(@Tenant() c: TenantContext, @Query(zod(commissionQuery)) q: CommissionQuery) {
+    return this.svc.summary(c, q);
+  }
+
   @RequirePermissions(PERMISSIONS.COMMISSIONS_READ) @Get('commission-rules') @ApiZodQuery(rulesQuery)
   rules(@Tenant() c: TenantContext, @Query(zod(rulesQuery)) q: z.infer<typeof rulesQuery>) {
     return this.svc.listRules(c, { staff_id: q.staff_id, active: q.active === undefined ? undefined : q.active === 'true' });

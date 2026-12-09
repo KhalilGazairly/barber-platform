@@ -40,9 +40,15 @@ export function createBusinessClient(o: BusinessClientOptions) {
         await tokens.set(null);
       },
       me: () => http.get<{ user: T.PublicUser; salons: T.Membership[] }>('/auth/me', undefined, { salon: false }),
+      resetPassword: (b: In<typeof V.resetPasswordSchema>) => http.post<{ reset: true }>('/auth/reset-password', b, { auth: false, salon: false }),
     },
     salon: {
-      current: () => http.get<Record<string, unknown> & { id: string; name: string; logo_url: string | null }>('/salons/current'),
+      current: () => http.get<Record<string, unknown> & {
+        id: string; name: string; logo_url: string | null; my_role: T.MemberRole; my_staff_id: string | null; my_branch_id: string | null; my_permissions: string[];
+      }>('/salons/current'),
+      members: () => http.get<T.Member[]>('/salons/current/members'),
+      invite: (b: In<typeof V.inviteMemberSchema>) => http.post<T.Member & { temporary_password?: string }>('/salons/current/members', b),
+      updateMember: (mid: string, b: In<typeof V.updateMemberSchema>) => http.patch(`/salons/current/members/${id(mid)}`, b),
       settings: () => http.get<T.SalonSettings>('/salons/current/settings'),
       updateSettings: (b: In<typeof V.updateSalonSettingsSchema>) => http.patch('/salons/current/settings', b),
       setLogo: (file: UploadFile) => http.upload<{ logo_url: string }>('/salons/current/logo', file),
@@ -71,6 +77,9 @@ export function createBusinessClient(o: BusinessClientOptions) {
       setHours: (sid: string, working_hours: T.WorkingPeriod[]) => http.put(`/staff/${id(sid)}/working-hours`, { working_hours }),
       transfer: (sid: string, b: In<typeof V.transferStaffSchema>) => http.post<T.StaffDetail>(`/staff/${id(sid)}/transfer`, b),
       addTimeOff: (sid: string, b: In<typeof V.createTimeOffSchema>) => http.post(`/staff/${id(sid)}/time-off`, b),
+      account: (sid: string) => http.get<T.StaffAccount | null>(`/staff/${id(sid)}/account`),
+      linkAccount: (sid: string, b: In<typeof V.staffAccountSchema>) => http.post<T.LinkedAccount>(`/staff/${id(sid)}/account`, b),
+      unlinkAccount: (sid: string) => http.del<{ unlinked: true; membership_deactivated: boolean }>(`/staff/${id(sid)}/account`),
       setPhoto: (sid: string, file: UploadFile) => http.upload<{ photo_url: string }>(`/staff/${id(sid)}/photo`, file),
       removePhoto: (sid: string) => http.del<{ photo_url: null }>(`/staff/${id(sid)}/photo`),
     },
@@ -111,6 +120,11 @@ export function createBusinessClient(o: BusinessClientOptions) {
       rules: (q: { staff_id?: string; active?: 'true' | 'false' } = {}) => http.get<T.CommissionRule[]>('/commission-rules', q),
       createRule: (b: In<typeof V.createCommissionRuleSchema>) => http.post<T.CommissionRule>('/commission-rules', b),
       endRule: (rid: string, b: In<typeof V.endCommissionRuleSchema>) => http.patch<T.CommissionRule>(`/commission-rules/${id(rid)}`, b),
+      summary: (q: { from: string; to: string }) => http.get<T.CommissionSummary>('/commissions/summary', q),
+      staff: (sid: string, q: { from: string; to: string }) => http.get<T.StaffCommissions>(`/staff/${id(sid)}/commissions`, q),
+      payouts: (q: { staff_id?: string } = {}) => http.get<T.CommissionPayout[]>('/commission-payouts', q),
+      pay: (b: In<typeof V.createPayoutSchema>) => http.post<T.CommissionPayout>('/commission-payouts', b),
+      voidPayout: (pid: string, reason: string) => http.post<T.CommissionPayout>(`/commission-payouts/${id(pid)}/void`, { reason }),
     },
     loyalty: {
       program: () => http.get<T.LoyaltyProgram | null>('/loyalty/program'),

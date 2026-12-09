@@ -132,12 +132,16 @@ export class CommissionsService {
       throw AppError.forbidden('You can only view your own commissions');
     }
     return this.db.run(ctx.db, async (tx) => {
-      const staff = await tx.staff.findFirst({ where: { id: staffId, salon_id: ctx.salonId }, select: { id: true, display_name: true } });
+      const staff = await tx.staff.findFirst({ where: { id: staffId, salon_id: ctx.salonId, ...(ctx.branchId ? { branch_id: ctx.branchId } : {}) }, select: { id: true, display_name: true } });
       if (!staff) throw AppError.notFound('Staff');
       const { from, to } = this.period(q);
       const txns = await tx.commission_transactions.findMany({
         where: { staff_id: staffId, earned_at: { gte: from, lt: to } },
-        include: { commission_payout_items: { where: { is_voided: false }, select: { payout_id: true } } },
+        include: {
+          commission_payout_items: { where: { is_voided: false }, select: { payout_id: true } },
+          invoices: { select: { invoice_number: true } },
+          invoice_items: { select: { description_ar: true, description_en: true } },
+        },
         orderBy: { earned_at: 'asc' },
       });
       const earned = sum(txns.filter((t) => t.type === 'earning').map((t) => D(t.amount)));
@@ -147,8 +151,46 @@ export class CommissionsService {
       return {
         staff, period: q,
         totals: { earned: earned.toFixed(2), reversed: reversed.toFixed(2), net: net.toFixed(2), paid_out: paid.toFixed(2), unpaid: net.minus(paid).toFixed(2) },
-        transactions: txns.map(({ commission_payout_items, ...t }) => ({ ...t, payout_id: commission_payout_items[0]?.payout_id ?? null })),
+        transactions: txns.map(({ commission_payout_items, invoices, invoice_items, ...t }) => ({
+          ...t, payout_id: commission_payout_items[0]?.payout_id ?? null, invoice_number: invoices.invoice_number,
+          description_ar: invoice_items.description_ar, description_en: invoice_items.description_en,
+        })),
       };
+    });
+  }
+
+  /** Per-barber totals for a period: what the payouts screen lists. Branch-limited members see their branch. */
+  summary(ctx: TenantContext, q: CommissionQuery) {
+    const { from, to } = this.period(q);
+    return this.db.run(ctx.db, async (tx) => {
+      const rows = await tx.$queryRaw<{ staff_id: string; earned: Prisma.Decimal; reversed: Prisma.Decimal; paid: Prisma.Decimal; items: bigint }[]>`
+        SELECT t.staff_id,
+               COALESCE(SUM(t.amount) FILTER (WHERE t.type = 'earning'), 0)  AS earned,
+               COALESCE(SUM(t.amount) FILTER (WHERE t.type = 'reversal'), 0) AS reversed,
+               COALESCE(SUM(t.amount) FILTER (WHERE EXISTS (
+                 SELECT 1 FROM commission_payout_items pi WHERE pi.commission_transaction_id = t.id AND NOT pi.is_voided)), 0) AS paid,
+               COUNT(*) FILTER (WHERE t.type = 'earning') AS items
+          FROM commission_transactions t
+         WHERE t.salon_id = ${ctx.salonId}::uuid AND t.earned_at >= ${from} AND t.earned_at < ${to}
+           AND (${ctx.branchId}::uuid IS NULL OR t.branch_id = ${ctx.branchId}::uuid)
+         GROUP BY t.staff_id`;
+      const staff = await tx.staff.findMany({
+        where: { salon_id: ctx.salonId, ...(ctx.branchId ? { branch_id: ctx.branchId } : {}), OR: [{ status: { not: 'terminated' } }, { id: { in: rows.map((r) => r.staff_id) } }] },
+        select: { id: true, display_name: true, photo_url: true, status: true, branch_id: true },
+        orderBy: { display_name: 'asc' },
+      });
+      const byId = new Map(rows.map((r) => [r.staff_id, r]));
+      const out = staff.map((s) => {
+        const r = byId.get(s.id);
+        const earned = D(r?.earned ?? 0), reversed = D(r?.reversed ?? 0), paid = D(r?.paid ?? 0);
+        const net = earned.plus(reversed);
+        return {
+          staff: s, services: Number(r?.items ?? 0),
+          totals: { earned: earned.toFixed(2), reversed: reversed.toFixed(2), net: net.toFixed(2), paid_out: paid.toFixed(2), unpaid: net.minus(paid).toFixed(2) },
+        };
+      });
+      const total = (k: 'net' | 'paid_out' | 'unpaid') => sum(out.map((o) => D(o.totals[k]))).toFixed(2);
+      return { period: q, staff: out, totals: { net: total('net'), paid_out: total('paid_out'), unpaid: total('unpaid') } };
     });
   }
 
@@ -163,7 +205,7 @@ export class CommissionsService {
           return prior;
         }
       }
-      const staff = await tx.staff.findFirst({ where: { id: input.staff_id, salon_id: ctx.salonId } });
+      const staff = await tx.staff.findFirst({ where: { id: input.staff_id, salon_id: ctx.salonId, ...(ctx.branchId ? { branch_id: ctx.branchId } : {}) } });
       if (!staff) throw AppError.notFound('Staff');
       if (input.period_end < input.period_start) throw AppError.badRequest('period_end is before period_start');
       await advisoryXactLock(tx, 'commission-payout', staff.id);
@@ -195,13 +237,13 @@ export class CommissionsService {
       throw AppError.forbidden('You can only view your own payouts');
     }
     return this.db.run(ctx.db, (tx) =>
-      tx.commission_payouts.findMany({ where: { salon_id: ctx.salonId, ...(staffId ? { staff_id: staffId } : {}) }, orderBy: { created_at: 'desc' }, take: 200 }),
+      tx.commission_payouts.findMany({ where: { salon_id: ctx.salonId, ...(staffId ? { staff_id: staffId } : {}), ...(ctx.branchId ? { staff: { branch_id: ctx.branchId } } : {}) }, orderBy: { created_at: 'desc' }, take: 200 }),
     );
   }
 
   voidPayout(ctx: TenantContext, id: string, reason: string, meta: RequestMeta) {
     return this.db.run(ctx.db, async (tx) => {
-      const p = await tx.commission_payouts.findFirst({ where: { id, salon_id: ctx.salonId } });
+      const p = await tx.commission_payouts.findFirst({ where: { id, salon_id: ctx.salonId, ...(ctx.branchId ? { staff: { branch_id: ctx.branchId } } : {}) } });
       if (!p) throw AppError.notFound('Payout');
       if (p.status === 'voided') throw AppError.unprocessable(ERROR_CODES.INVALID_STATUS_TRANSITION, 'Payout is already voided');
       const updated = await tx.commission_payouts.update({ where: { id }, data: { status: 'voided', voided_at: new Date(), void_reason: reason } });

@@ -47,6 +47,8 @@ the database is the final guarantee and the API gives a friendly error.
 | BR-C-2 | Branch history has no overlapping periods per staff and exactly one open period | DB exclusion + partial unique |
 | BR-C-3 | Transfer closes the open history row, opens a new one, moves `staff.branch_id`, and clears working hours (they belonged to the old branch); past appointments keep their original `branch_id` | API (transaction) |
 | BR-C-4 | Future active appointments block a transfer | API |
+| BR-C-5 | A transfer moves the barber's sign-in (branch-scoped membership) to the new branch | API + test |
+| BR-C-6 | Terminating a barber or unlinking their sign-in deactivates a BARBER membership; their commission history stays | API + test |
 | BR-C-5 | Working periods within a day may not overlap; periods may cross midnight (end ≤ 2880 minutes) | DB exclusion + CHECK |
 | BR-C-6 | Barber working hours must fall within branch working hours | API |
 | BR-C-7 | Branch service price/duration override the service default when set; `is_available=false` hides the service in that branch | API |

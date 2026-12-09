@@ -16,6 +16,7 @@ import { useSession } from '../../../lib/session';
 import { svcName, useBranches } from '../../../lib/use-catalog';
 import { DayPeriods, HoursEditor, daysValid, fromDays, toDays } from '../../../components/hours-editor';
 import { Field, SavedNote, asciiDigits, useSavedFlash, v } from '../../../components/setup-ui';
+import { StaffAccount } from '../../../components/staff-account';
 
 const schema = z.object({
   display_name: v.text('barber.invalidName'),
@@ -154,6 +155,7 @@ export default function BarberForm() {
       <SavedNote show={saved} />
       {!isNew && staff.data ? (
         <>
+          {s.can(PERMISSIONS.MEMBERS_MANAGE) && staff.data.status !== 'terminated' ? <StaffAccount staffId={id} staffPhone={staff.data.phone_normalized} /> : null}
           {multiBranch ? <Transfer staffId={id} currentBranch={staff.data.branch_id} onDone={refresh} /> : null}
           {canHours ? <TimeOff staffId={id} /> : null}
           {staff.data.branch_history.length > 1 ? (
