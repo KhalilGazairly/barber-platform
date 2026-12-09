@@ -1,0 +1,51 @@
+/** Response shapes used by the apps (subset of fields; the API returns snake_case JSON). */
+export type Money = string;
+
+export interface PublicUser { id: string; full_name: string; phone: string; email: string | null; preferred_language: 'ar' | 'en'; is_platform_admin?: boolean }
+export interface Membership { salon_id: string; salon_name: string; salon_status: string; role: string; branch_id: string | null; permissions: string[] }
+export interface Branch { id: string; name: string; address_line: string | null; city: string | null; timezone: string; is_active: boolean }
+export interface Service { id: string; name_ar: string; name_en: string | null; default_price: Money; default_duration_minutes: number; price?: Money; duration_minutes?: number; is_active: boolean; category_id: string | null }
+export interface Staff { id: string; display_name: string; photo_url: string | null; branch_id: string; status: string; is_bookable: boolean }
+export interface Customer { id: string; full_name: string; phone_normalized: string; email: string | null; gender: string; birth_date: string | null; preferred_language: 'ar' | 'en'; status: string }
+export interface Slot { starts_at: string; ends_at: string; staff_ids: string[] }
+export interface AppointmentItem { id: string; service_id: string; service_name_ar_snapshot: string; service_name_en_snapshot: string | null; price_snapshot: Money; duration_minutes_snapshot: number; starts_at: string; ends_at: string }
+export type AppointmentStatus = 'pending' | 'confirmed' | 'checked_in' | 'in_progress' | 'completed' | 'cancelled' | 'no_show';
+export interface Appointment {
+  id: string; status: AppointmentStatus; starts_at: string; ends_at: string; subtotal: Money; branch_id: string; staff_id: string; customer_id: string;
+  customer_note: string | null; items: AppointmentItem[]; staff: Pick<Staff, 'id' | 'display_name' | 'photo_url'>;
+  customer?: { id: string; full_name: string; phone_normalized: string }; branch?: { id: string; name: string; timezone: string };
+}
+export type QueueEntryStatus = 'waiting' | 'called' | 'serving' | 'completed' | 'skipped' | 'cancelled' | 'no_show';
+export interface QueueEntry {
+  id: string; queue_id: string; branch_id: string; ticket_number: number; status: QueueEntryStatus; assignment_type: 'customer_choice' | 'automatic' | 'manual';
+  position: number | null; estimated_wait_minutes: number | null; estimated_start_at: string | null; joined_at: string;
+  services_snapshot: { service_id: string; name_ar: string; name_en: string | null; price: Money; duration_minutes: number }[];
+  customer?: { id: string; full_name: string; phone_normalized: string }; assigned_staff: { id: string; display_name: string } | null; requested_staff?: { id: string; display_name: string } | null;
+}
+export interface CustomerQueueView {
+  id: string; queue_id: string; branch_id: string; ticket_number: number; status: QueueEntryStatus; position: number | null; people_ahead: number;
+  estimated_wait_minutes: number | null; estimated_start_at: string | null; assigned_staff: { id: string; display_name: string } | null;
+  services: QueueEntry['services_snapshot'];
+}
+export interface Queue { id?: string; branch_id: string; status: 'open' | 'paused' | 'closed' | 'not_opened'; assignment_mode?: string; entries: QueueEntry[]; counts: Record<string, number> }
+export type InvoiceStatus = 'draft' | 'issued' | 'partially_paid' | 'paid' | 'voided' | 'refunded' | 'partially_refunded';
+export type PaymentMethod = 'cash' | 'card' | 'mobile_wallet' | 'bank_transfer';
+export interface InvoiceItem { id: string; item_type: string; description_ar: string; description_en: string | null; quantity: string; unit_price: Money; discount_amount: Money; tax_amount: Money; line_total: Money; staff_id: string | null }
+export interface Payment { id: string; method: PaymentMethod; amount: Money; reference: string | null; received_at: string }
+export interface Refund { id: string; method: PaymentMethod; amount: Money; reason: string; refunded_at: string }
+export interface Invoice {
+  id: string; invoice_number: string | null; status: InvoiceStatus; branch_id: string; customer_id: string | null; appointment_id: string | null;
+  subtotal: Money; discount_total: Money; tax_total: Money; total: Money; amount_paid: Money; amount_refunded: Money; balance_due: Money; refundable: Money;
+  items: InvoiceItem[]; payments: Payment[]; refunds: Refund[]; customer: { id: string; full_name: string } | null; created_at: string; issued_at: string | null;
+}
+export interface LoyaltySummary { balance: number; transactions: { id: string; type: string; points: number; created_at: string; reason: string | null }[] }
+export interface Reward { id: string; name_ar: string; name_en: string | null; reward_type: string; points_cost: number; discount_value: Money | null; service_id: string | null }
+export interface Dashboard {
+  date: string; sales: { invoices: number; total: Money; average_ticket: Money };
+  collected: { by_method: Record<string, Money>; total: Money; refunds: Money; net: Money };
+  appointments: Record<string, number>; queue: Record<string, number>; new_customers: number;
+  top_services: { service_id: string; name: string; count: number; revenue: Money }[];
+  upcoming: { id: string; starts_at: string; status: string; staff_name: string; customer_name: string }[];
+}
+export interface PublicSalon { id: string; name: string; slug: string; logo_url: string | null; description: string | null; city?: string | null; branch_count?: number }
+export interface SalonAdminRow { id: string; name: string; slug: string; status: string; created_at: string; subscription?: { status: string; plan_code?: string } | null }
