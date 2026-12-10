@@ -98,6 +98,7 @@ the database is the final guarantee and the API gives a friendly error.
 | BR-P-11 | Day close per branch and Cairo day: expected cash = opening float (previous closing's kept float, or typed on the first closing) + cash payments − cash refunds − cash expenses − cash commission payouts; difference = counted − expected; deposited = counted − float kept | API + DB CHECK + test |
 | BR-P-12 | One live closing per branch and day (partial unique index); a closing is voided with a reason, never deleted. Receptionists close; only owners/managers reopen | DB + API + test |
 | BR-P-13 | Activity after a closing does not change the snapshot; the day shows `changed_since_close` until it is reopened and closed again | API + test |
+| BR-P-14 | Expenses are recorded once per idempotency key, never for a future day, and voided with a reason (never deleted). The front desk may record but not void or browse the salon's spending; cash expenses of a branch come off that branch's expected drawer cash | DB unique + API |
 
 ## Commissions
 

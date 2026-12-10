@@ -47,6 +47,7 @@ subscriptions, platform payments) and aggregate counts. Public discovery goes th
 | 11 RLS & grants | policies, `app_runtime` grants, job helper functions |
 | 12 reference data | roles and permission matrix (OWNER, MANAGER, RECEPTIONIST, BARBER), subscription plans (starter / pro / business, 14-day trial), default notification templates (ar/en) |
 | 13 Day close | `cash_closings` (snapshot per branch and business day; partial unique index on live rows; RLS; permissions `cash.close`, `cash.reopen`) |
+| 14 Expenses from the app | `expenses.idempotency_key` (unique per salon), index on branch and date; permission `expenses.void` (owner, manager); receptionists get `expenses.manage` |
 
 ## Integrity rules enforced by the database
 

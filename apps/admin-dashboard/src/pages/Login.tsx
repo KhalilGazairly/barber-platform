@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { api } from '../lib/api';
 import { useI18n } from '../lib/i18n';
 import { useAuth } from '../App';
-import { errorText, Field } from '../ui';
+import { errorText, Field, Scissors } from '../ui';
 
 const schema = z.object({ phone: z.string().regex(/^\+?\d{10,15}$/), password: z.string().min(1) });
 type Form = z.infer<typeof schema>;
@@ -40,7 +40,9 @@ export function LoginPage() {
   return (
     <div className="login">
       <form className="card" onSubmit={submit} noValidate>
+        <span className="eyebrow">{t('login.eyebrow')}</span>
         <h1>{t('login.title')}</h1>
+        <div className="ornament"><Scissors size={16} /></div>
         <Field label={t('login.phone')} error={formState.errors.phone ? '✕' : undefined}>
           <input {...register('phone')} inputMode="tel" autoComplete="username" dir="ltr" />
         </Field>

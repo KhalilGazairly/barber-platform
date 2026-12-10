@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { palette } from '@barber/design-system';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  Avatar, Button, Card, Chip, EmptyState, ErrorView, IconTile, Input, Loading, PressableScale, Row, Screen, Section, Text,
+  Avatar, Button, Card, Chip, EmptyState, ErrorView, IconTile, Input, Loading, PressableScale, Row, Screen, Section, Stepper, Text,
   cairoDate, errorMessage, formatDate, formatMoney, formatTime, haptic, useI18n, useTheme,
 } from '@barber/mobile-core';
 import { api } from '../../lib/api';
@@ -31,6 +31,7 @@ export default function Book() {
   const [day, setDay] = useState(cairoDate(0));
   const [slot, setSlot] = useState<string | undefined>();
   const [note, setNote] = useState('');
+  const [barberTouched, setBarberTouched] = useState(!!params.staff);
 
   const days = useMemo(() => Array.from({ length: DAYS_AHEAD }, (_, i) => cairoDate(i)), []);
   const eligibleStaff = (staff.data ?? []).filter((s) => serviceIds.every((id) => s.service_ids.includes(id)));
@@ -65,8 +66,11 @@ export default function Book() {
   };
   const barbers = staffId && !serviceIds.length ? (staff.data ?? []) : eligibleStaff;
 
+  const step = !serviceIds.length ? 0 : slot ? 3 : barberTouched ? 2 : 1;
+
   return (
     <Screen>
+      <Stepper steps={[t('book.step1'), t('book.step2'), t('book.step3'), t('book.step4')]} current={step} />
       {branches.length > 1 ? (
         <Section title={t('book.branch')}>
           <Row wrap>{branches.map((b) => <Chip key={b.id} label={b.name} selected={b.id === branch} onPress={() => { setBranchId(b.id); setServiceIds([]); setStaffId(undefined); setSlot(undefined); }} />)}</Row>
@@ -84,9 +88,7 @@ export default function Book() {
                     <Text bold>{serviceName(s, lang)}</Text>
                     <Text variant="caption" muted>{mins(s.duration_minutes, lang, t)}</Text>
                   </View>
-                  <Text bold>{formatMoney(s.price, lang)}</Text>
-                  <Ionicons name={serviceIds.includes(s.id) ? 'checkmark-circle' : 'ellipse-outline'} size={24}
-                    color={serviceIds.includes(s.id) ? theme.colors.primary : theme.colors.border} />
+                  <Text bold color={serviceIds.includes(s.id) ? theme.colors.primary : undefined} style={{ marginEnd: 18 }}>{formatMoney(s.price, lang)}</Text>
                 </Row>
               </Card>
             ))}
@@ -97,7 +99,7 @@ export default function Book() {
           {serviceIds.length || staffId ? (
             <Section title={t('book.barber')}>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: theme.spacing.md, paddingVertical: 4 }}>
-                <PressableScale accessibilityRole="button" accessibilityState={{ selected: !staffId }} onPress={() => { setStaffId(undefined); setSlot(undefined); }}
+                <PressableScale accessibilityRole="button" accessibilityState={{ selected: !staffId }} onPress={() => { setStaffId(undefined); setSlot(undefined); setBarberTouched(true); }}
                   style={{ alignItems: 'center', gap: 6, width: 76 }}>
                   <View style={{ width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.ink, borderWidth: !staffId ? 3 : 0, borderColor: theme.colors.primary }}>
                     <Ionicons name="shuffle" size={26} color={palette.brass} />
@@ -105,7 +107,7 @@ export default function Book() {
                   <Text variant="caption" bold={!staffId} numberOfLines={1}>{t('common.any')}</Text>
                 </PressableScale>
                 {barbers.map((s) => (
-                  <PressableScale key={s.id} accessibilityRole="button" accessibilityState={{ selected: s.id === staffId }} onPress={() => { setStaffId(s.id); setSlot(undefined); }}
+                  <PressableScale key={s.id} accessibilityRole="button" accessibilityState={{ selected: s.id === staffId }} onPress={() => { setStaffId(s.id); setSlot(undefined); setBarberTouched(true); }}
                     style={{ alignItems: 'center', gap: 6, width: 76 }}>
                     <Avatar name={s.display_name} uri={s.photo_url} size={60} ring={s.id === staffId} />
                     <Text variant="caption" bold={s.id === staffId} numberOfLines={1}>{s.display_name}</Text>
@@ -119,7 +121,7 @@ export default function Book() {
             <Section title={t('book.time')}>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: theme.spacing.sm, paddingVertical: 4 }}>
                 {days.map((d) => (
-                  <PressableScale key={d} accessibilityRole="button" accessibilityState={{ selected: d === day }} onPress={() => { setDay(d); setSlot(undefined); }}>
+                  <PressableScale key={d} accessibilityRole="button" accessibilityState={{ selected: d === day }} onPress={() => { setDay(d); setSlot(undefined); setBarberTouched(true); }}>
                     <DateTile iso={`${d}T12:00:00+02:00`} size={56} selected={d === day} />
                   </PressableScale>
                 ))}

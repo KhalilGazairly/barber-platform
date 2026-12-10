@@ -108,7 +108,8 @@ and invalid-token revocation.
 * **Expo Router** apps, TanStack Query for server state, React Hook Form + Zod (shared schemas) for forms.
 * Arabic is the default language with RTL; English is secondary. Money in EGP, times in Africa/Cairo.
 * Visual kit (`packages/mobile-core/src/ui/brand.tsx`, `motion.tsx`): a barber pole that spins as the loading indicator, pole-stripe bands, photo-or-initial avatars, press-scale feedback with haptics, and empty states with a next action. Motion respects the OS reduced-motion setting.
-* Typography uses the Cairo font in every app (Arabic and Latin): the mobile apps bundle the 400/600/700 faces through `@expo-google-fonts/cairo`, the admin dashboard self-hosts them through `@fontsource/cairo` (no external font CDN).
+* Look: every app uses the brand's dark theme, a warm shop interior with gold accents (`darkColors` in `packages/design-system`; the light palette stays in the tokens). Shared pieces in `mobile-core`: `Hero` (dark gold-edged panel), `Heading`/`Section` (serif title with a short gold rule), `Eyebrow`, `Ornament` (scissors rule), `Stepper` (booking steps), `Figure` (large amounts), and cards marked with a gold tick when selected. Navigation bars and the tab bar follow the same theme.
+* Typography: Cairo for reading text and numbers, Amiri (bold) for titles and headings, in every app. The mobile apps bundle them through `@expo-google-fonts/cairo` and `@expo-google-fonts/amiri`; the admin dashboard self-hosts them through `@fontsource` (no external font CDN).
 * Tokens live in the OS keychain (expo-secure-store). The admin dashboard keeps the access token in
   memory and the refresh token in `sessionStorage`.
 * All data comes from the real API through `@barber/api-client`; no mock data in the apps.

@@ -7,7 +7,7 @@ type Dict = Record<string, string>;
 const ar: Dict = {
   'app.title': 'إدارة المنصة', 'nav.overview': 'نظرة عامة', 'nav.salons': 'الصالونات', 'nav.subscriptions': 'الاشتراكات', 'nav.payments': 'المدفوعات',
   'nav.plans': 'الباقات', 'nav.users': 'مديرو المنصة', 'nav.audit': 'سجل التدقيق', 'nav.signOut': 'تسجيل الخروج',
-  'login.title': 'دخول مدير المنصة', 'login.phone': 'رقم الموبايل', 'login.password': 'كلمة المرور', 'login.submit': 'دخول', 'login.notAdmin': 'هذا الحساب ليس مدير منصة',
+  'login.eyebrow': 'منصة إدارة الصالونات', 'login.title': 'دخول مدير المنصة', 'login.phone': 'رقم الموبايل', 'login.password': 'كلمة المرور', 'login.submit': 'دخول', 'login.notAdmin': 'هذا الحساب ليس مدير منصة',
   'ov.salons': 'الصالونات', 'ov.subscriptions': 'الاشتراكات', 'ov.branches': 'فروع نشطة', 'ov.staff': 'موظفون نشطون', 'ov.revenue': 'إيراد المنصة (30 يوم)',
   'salons.search': 'بحث بالاسم', 'salons.all': 'كل الحالات', 'col.name': 'الاسم', 'col.owner': 'المالك', 'col.status': 'الحالة', 'col.plan': 'الباقة',
   'col.periodEnd': 'نهاية الفترة', 'col.branches': 'الفروع', 'col.staff': 'الموظفون', 'col.created': 'تاريخ الإنشاء', 'col.actions': 'إجراءات',
@@ -27,7 +27,7 @@ const ar: Dict = {
 const en: Dict = {
   'app.title': 'Platform admin', 'nav.overview': 'Overview', 'nav.salons': 'Salons', 'nav.subscriptions': 'Subscriptions', 'nav.payments': 'Payments',
   'nav.plans': 'Plans', 'nav.users': 'Platform admins', 'nav.audit': 'Audit log', 'nav.signOut': 'Sign out',
-  'login.title': 'Platform admin sign in', 'login.phone': 'Mobile number', 'login.password': 'Password', 'login.submit': 'Sign in', 'login.notAdmin': 'This account is not a platform admin',
+  'login.eyebrow': 'Barber salon platform', 'login.title': 'Platform admin sign in', 'login.phone': 'Mobile number', 'login.password': 'Password', 'login.submit': 'Sign in', 'login.notAdmin': 'This account is not a platform admin',
   'ov.salons': 'Salons', 'ov.subscriptions': 'Subscriptions', 'ov.branches': 'Active branches', 'ov.staff': 'Active staff', 'ov.revenue': 'Platform revenue (30 days)',
   'salons.search': 'Search by name', 'salons.all': 'All statuses', 'col.name': 'Name', 'col.owner': 'Owner', 'col.status': 'Status', 'col.plan': 'Plan',
   'col.periodEnd': 'Period end', 'col.branches': 'Branches', 'col.staff': 'Staff', 'col.created': 'Created', 'col.actions': 'Actions',

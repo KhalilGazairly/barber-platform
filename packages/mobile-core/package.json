@@ -13,6 +13,7 @@
     "@barber/design-system": "workspace:*"
   },
   "peerDependencies": {
+    "@expo-google-fonts/amiri": "*",
     "@expo-google-fonts/cairo": "*",
     "@expo/vector-icons": "*",
     "expo-font": "*",
@@ -26,6 +27,7 @@
     "react-native-svg": "*"
   },
   "devDependencies": {
+    "@expo-google-fonts/amiri": "0.4.1",
     "@expo-google-fonts/cairo": "0.4.2",
     "@expo/vector-icons": "^15.1.1",
     "@types/jest": "29.5.14",

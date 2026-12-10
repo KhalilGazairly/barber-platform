@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { Platform, Share, View } from 'react-native';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { LinkedAccount } from '@barber/api-client';
-import { Button, Card, Input, Row, Section, Text, confirmAction, errorMessage, formatDate, haptic, toE164, useI18n, useTheme } from '@barber/mobile-core';
+import {
+  Button, Card, Figure, Input, Row, Section, Text, confirmAction, errorMessage, formatDate, haptic, toE164, useI18n, useTheme,
+} from '@barber/mobile-core';
 import { api } from '../lib/api';
 import { useSession } from '../lib/session';
 import { StatusBadgeText } from './setup-ui';
@@ -39,7 +41,7 @@ export function StaffAccount({ staffId, staffPhone }: { staffId: string; staffPh
           created.temporary_password ? (
             <View style={{ gap: 6, padding: 12, borderRadius: 12, backgroundColor: theme.colors.surfaceAlt }}>
               <Text bold>{t('acct.tempTitle')}</Text>
-              <Text variant="headline" testID="temp-password" style={{ letterSpacing: 1 }}>{created.temporary_password}</Text>
+              <Figure testID="temp-password" value={created.temporary_password} />
               <Text variant="caption" muted>{t('acct.tempBody')}</Text>
               <Button title={t('acct.share')} variant="secondary" onPress={() => share(created)} />
             </View>

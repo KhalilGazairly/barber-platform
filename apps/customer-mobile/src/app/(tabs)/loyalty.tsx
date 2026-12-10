@@ -3,8 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { palette } from '@barber/design-system';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  Button, Card, EmptyState, ErrorView, IconTile, Loading, Row, Screen, Section, StripeBand, Text,
-  errorMessage, formatDate, formatNumber, haptic, useCountUp, useI18n, useTheme,
+  Button, Card, EmptyState, ErrorView, Figure, IconTile, Loading, Row, Screen, Section, StripeBand, Text, errorMessage, formatDate, formatNumber, haptic, useCountUp, useI18n, useTheme,
 } from '@barber/mobile-core';
 import { api } from '../../lib/api';
 import { serviceName, useServices } from '../../lib/use-salon';
@@ -44,7 +43,7 @@ export default function Loyalty() {
             <Text color={palette.brassLight}>{t('loyalty.balance')}</Text>
             <Ionicons name="gift" size={22} color={palette.brass} />
           </Row>
-          <Text variant="display" color={palette.brass} testID="balance">{formatNumber(balance, lang)}</Text>
+          <Figure size={44} color={palette.brass} testID="balance" value={formatNumber(balance, lang)} />
           {next ? (
             <>
               <View style={{ height: 8, borderRadius: 4, backgroundColor: palette.graphite, overflow: 'hidden' }}>

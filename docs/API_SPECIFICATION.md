@@ -198,9 +198,9 @@ This file summarises the conventions and lists every endpoint (generated from th
 
 | Method | Path | Purpose |
 |---|---|---|
-| GET | `/expenses` | List / read expenses |
-| POST | `/expenses` | Create expenses |
-| POST | `/expenses/{id}/void` | Void expense |
+| GET | `/expenses` | List expenses for `from`/`to` (Cairo dates) with `include_voided`; `meta.summary` has the live total, `by_category` and `by_method`. Rows carry `recorded_by_name`. With `expenses.manage` but not `expenses.read` (the front desk) only the caller's own entries are listed (`expenses.read` or `expenses.manage`) |
+| POST | `/expenses` | Record an expense (`idempotency_key` optional: a replay returns the same row, the key with different values is 409 `IDEMPOTENCY_CONFLICT`); future dates 422; branch members record for their branch (`expenses.manage`) |
+| POST | `/expenses/{id}/void` | Void with a reason, never delete; 422 if already voided (`expenses.void`) |
 
 ### Commissions
 

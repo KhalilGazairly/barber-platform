@@ -5,8 +5,7 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import { palette } from '@barber/design-system';
 import {
-  Avatar, Card, IconTile, Loading, PressableScale, Row, SalonMark, Section, StatusBadge, StripeBand, Text,
-  cairoOffsetMinutes, formatNumber, formatTime, useI18n, useTheme,
+  Avatar, Card, Figure, IconTile, Loading, PressableScale, Row, SalonMark, Section, StatusBadge, StripeBand, Text, cairoOffsetMinutes, formatNumber, formatTime, useI18n, useTheme,
 } from '@barber/mobile-core';
 import { api } from '../../lib/api';
 import { useSalonProfile, useStaff } from '../../lib/use-salon';
@@ -71,7 +70,7 @@ export default function Home() {
             <Row style={{ gap: theme.spacing.md }}>
               <View style={{ alignItems: 'center', minWidth: 64 }}>
                 <Text variant="caption" color={palette.brassLight}>{t('queue.yourTicket')}</Text>
-                <Text variant="headline" color={palette.brass}>{formatNumber(entry.ticket_number, lang)}</Text>
+                <Figure size={30} color={palette.brass} value={formatNumber(entry.ticket_number, lang)} />
               </View>
               <View style={{ flex: 1, gap: 4 }}>
                 <Text bold color={palette.paper}>{t('home.inQueue')}</Text>

@@ -2,8 +2,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  Button, Card, Chip, Choice, EmptyState, ErrorView, Input, Loading, Row, Screen, Section, SwitchRow, Text,
-  errorMessage, formatMoney, haptic, useI18n, useTheme,
+  Button, Card, Chip, Choice, EmptyState, ErrorView, Figure, Input, Loading, Row, Screen, Section, SwitchRow, Text, errorMessage, formatMoney, haptic, useI18n, useTheme,
 } from '@barber/mobile-core';
 import type { MembershipPlan } from '@barber/api-client';
 import { api } from '../../lib/api';
@@ -41,7 +40,7 @@ export default function Memberships() {
                 <Text variant="caption" muted>{t('mem.days', { n: p.duration_days })} · {t(`mem.billing.${p.billing_type}`)}</Text>
                 {!p.is_active ? <StatusBadgeText label={t('setup.inactive')} /> : null}
               </View>
-              <Text variant="title" color={theme.colors.primary}>{formatMoney(p.price, lang)}</Text>
+              <Figure size={20} color={theme.colors.primary} value={formatMoney(p.price, lang)} />
             </Row>
             <Row wrap>
               {p.membership_plan_items.map((i) => (

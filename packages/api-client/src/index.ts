@@ -151,6 +151,11 @@ export function createBusinessClient(o: BusinessClientOptions) {
       close: (b: In<typeof V.cashCloseSchema>) => http.post<T.CashClosing>('/cash-closings', b),
       void: (cid: string, reason: string) => http.post<T.CashClosing>(`/cash-closings/${id(cid)}/void`, { reason }),
     },
+    expenses: {
+      list: (q: In<typeof V.expenseListQuery>) => http.page<T.Expense>('/expenses', q as never),
+      create: (b: In<typeof V.createExpenseSchema>) => http.post<T.Expense>('/expenses', b),
+      void: (eid: string, reason: string) => http.post<T.Expense>(`/expenses/${id(eid)}/void`, { reason }),
+    },
     platform: {
       overview: () => http.get<T.PlatformOverview>('/platform/admin/overview', undefined, { salon: false }),
       salons: (q: { search?: string; status?: string; page?: number; page_size?: number } = {}) => http.page<T.SalonAdminRow>('/platform/admin/salons', q, { salon: false }),

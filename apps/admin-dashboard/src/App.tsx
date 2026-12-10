@@ -4,7 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import type { PublicUser } from '@barber/api-client';
 import { api, apiContext } from './lib/api';
 import { useI18n } from './lib/i18n';
-import { Loading } from './ui';
+import { Loading, Scissors } from './ui';
 import { LoginPage } from './pages/Login';
 import { OverviewPage } from './pages/Overview';
 import { SalonsPage } from './pages/Salons';
@@ -31,7 +31,7 @@ function Shell() {
   return (
     <div className="shell">
       <aside>
-        <strong className="brand">{t('app.title')}</strong>
+        <strong className="brand"><Scissors />{t('app.title')}</strong>
         <nav>{links.map(([to, k]) => <NavLink key={to} to={to} end={to === '/'}>{t(k)}</NavLink>)}</nav>
         <div className="aside-foot">
           <span className="muted">{user.full_name}</span>

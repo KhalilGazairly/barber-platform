@@ -1,16 +1,20 @@
-import { ReactNode } from 'react';
+import { ReactNode, useState } from 'react';
 import {
   ActivityIndicator, Platform, ScrollView, StyleProp, Switch, Text as RNText, TextInput, TextInputProps, TextStyle, View, ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { statusTone, toneColor } from '@barber/design-system';
+import { palette, statusTone, toneColor } from '@barber/design-system';
+import { formatNumber } from '../format';
 import { useI18n } from '../i18n';
 import { useTheme } from './theme';
-import { font } from './fonts';
+import { displayFont, font } from './fonts';
 import { PressableScale } from './motion';
 import { BarberPole, EmptyState } from './brand';
+import { Ionicons } from '@expo/vector-icons';
 
 type Variant = 'display' | 'headline' | 'title' | 'bodyLg' | 'body' | 'caption';
+/** Titles and headings are set in the serif display face, like the shop's sign. */
+const SERIF = new Set<Variant>(['display', 'headline', 'title']);
 
 export function Text({ children, variant = 'body', muted, bold, color, style, numberOfLines, testID }: {
   children: ReactNode; variant?: Variant; muted?: boolean; bold?: boolean; color?: string; style?: StyleProp<TextStyle>; numberOfLines?: number; testID?: string;
@@ -23,7 +27,7 @@ export function Text({ children, variant = 'body', muted, bold, color, style, nu
       numberOfLines={numberOfLines}
       style={[{
         fontSize: t.type.size[variant], lineHeight: t.type.lineHeight[variant], color: color ?? (muted ? t.colors.textMuted : t.colors.text),
-        ...font(bold || variant === 'headline' || variant === 'display' || variant === 'title' ? 'bold' : 'regular'),
+        ...(SERIF.has(variant) ? displayFont() : font(bold ? 'bold' : 'regular')),
         textAlign: rtl ? 'right' : 'left', writingDirection: rtl ? 'rtl' : 'ltr',
       }, style]}
     >
@@ -45,13 +49,19 @@ export function Screen({ children, scroll = true, padded = true }: { children: R
 export function Card({ children, onPress, style, selected }: { children: ReactNode; onPress?: () => void; style?: StyleProp<ViewStyle>; selected?: boolean }) {
   const t = useTheme();
   const base: ViewStyle = {
-    backgroundColor: t.colors.surface, borderRadius: t.radius.lg, padding: t.spacing.lg, gap: t.spacing.sm,
-    borderWidth: selected ? 2 : 1, borderColor: selected ? t.colors.primary : t.colors.border,
+    backgroundColor: selected ? t.colors.primarySoft : t.colors.surface, borderRadius: t.radius.lg, padding: t.spacing.lg, gap: t.spacing.sm,
+    borderWidth: 1, borderColor: selected ? t.colors.primary : t.colors.border,
   };
-  if (!onPress) return <View style={[base, style]}>{children}</View>;
+  // A gold tick in the corner marks the chosen card, as in a booking step.
+  const tick = selected ? (
+    <View style={{ position: 'absolute', top: 8, end: 8, width: 20, height: 20, borderRadius: 10, backgroundColor: t.colors.primary, alignItems: 'center', justifyContent: 'center' }}>
+      <Ionicons name="checkmark" size={14} color={t.colors.primaryText} />
+    </View>
+  ) : null;
+  if (!onPress) return <View style={[base, style]}>{children}{tick}</View>;
   return (
-    <PressableScale accessibilityRole="button" onPress={onPress} style={[base, style]}>
-      {children}
+    <PressableScale accessibilityRole="button" accessibilityState={{ selected: !!selected }} onPress={onPress} style={[base, style]}>
+      {children}{tick}
     </PressableScale>
   );
 }
@@ -60,35 +70,41 @@ export function Button({ title, onPress, variant = 'primary', loading, disabled,
   title: string; onPress: () => void; variant?: 'primary' | 'secondary' | 'danger' | 'ghost'; loading?: boolean; disabled?: boolean; testID?: string;
 }) {
   const t = useTheme();
-  const bg = variant === 'primary' ? t.colors.primary : variant === 'danger' ? t.colors.danger : variant === 'secondary' ? t.colors.surfaceAlt : 'transparent';
-  const fg = variant === 'primary' ? t.colors.primaryText : variant === 'danger' ? '#fff' : t.colors.text;
+  // primary: gold leaf; secondary: gold outline; ghost: quiet outline; danger: red.
+  const bg = variant === 'primary' ? t.colors.primary : variant === 'danger' ? t.colors.danger : 'transparent';
+  const fg = variant === 'primary' ? t.colors.primaryText : variant === 'danger' ? '#fff' : variant === 'secondary' ? t.colors.primary : t.colors.text;
+  const border = variant === 'secondary' ? t.colors.primary : variant === 'ghost' ? t.colors.border : 'transparent';
   const off = disabled || loading;
   return (
     <PressableScale
       testID={testID} accessibilityRole="button" accessibilityState={{ disabled: !!off, busy: !!loading }} disabled={off} onPress={onPress}
       style={{
         backgroundColor: bg, borderRadius: t.radius.md, paddingVertical: t.spacing.md, paddingHorizontal: t.spacing.lg,
-        alignItems: 'center', justifyContent: 'center', minHeight: 48, opacity: off ? 0.5 : 1,
-        borderWidth: variant === 'ghost' ? 1 : 0, borderColor: t.colors.border,
+        alignItems: 'center', justifyContent: 'center', minHeight: 48, opacity: off ? 0.45 : 1, borderWidth: 1, borderColor: border,
       }}
     >
-      {loading ? <ActivityIndicator color={fg} /> : <RNText style={{ color: fg, fontSize: t.type.size.bodyLg, ...font('bold') }}>{title}</RNText>}
+      {loading ? <ActivityIndicator color={fg} /> : <RNText style={{ color: fg, fontSize: t.type.size.body, ...font('bold') }}>{title}</RNText>}
     </PressableScale>
   );
 }
 
-export function Input({ label, error, ...props }: TextInputProps & { label: string; error?: string }) {
+export function Input({ label, error, onFocus, onBlur, ...props }: TextInputProps & { label: string; error?: string }) {
   const t = useTheme();
   const { rtl } = useI18n();
+  const [focused, setFocused] = useState(false);
   return (
     <View style={{ gap: t.spacing.xs }}>
       <Text variant="caption" muted>{label}</Text>
       <TextInput
         accessibilityLabel={label} placeholderTextColor={t.colors.textMuted}
+        onFocus={(e) => { setFocused(true); onFocus?.(e); }}
+        onBlur={(e) => { setFocused(false); onBlur?.(e); }}
         style={{
-          backgroundColor: t.colors.surface, borderWidth: 1, borderColor: error ? t.colors.danger : t.colors.border, borderRadius: t.radius.md,
+          backgroundColor: t.colors.background, borderWidth: 1, borderColor: error ? t.colors.danger : focused ? t.colors.primary : t.colors.border, borderRadius: t.radius.md,
           paddingHorizontal: t.spacing.md, paddingVertical: t.spacing.md, fontSize: t.type.size.bodyLg, color: t.colors.text, ...font(),
           textAlign: rtl ? 'right' : 'left', minHeight: 48,
+          // the gold border marks focus; drop the browser's own outline on web
+          ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : {}),
         }}
         {...props}
       />
@@ -103,7 +119,7 @@ export function Chip({ label, selected, onPress }: { label: string; selected?: b
     <PressableScale
       accessibilityRole="button" accessibilityState={{ selected: !!selected }} onPress={onPress} scaleTo={0.94}
       style={{
-        paddingVertical: t.spacing.sm, paddingHorizontal: t.spacing.md, borderRadius: t.radius.pill, borderWidth: 1,
+        paddingVertical: t.spacing.sm, paddingHorizontal: t.spacing.md, borderRadius: t.radius.md, borderWidth: 1, minHeight: 40, justifyContent: 'center',
         borderColor: selected ? t.colors.primary : t.colors.border, backgroundColor: selected ? t.colors.primary : t.colors.surface,
       }}
     >
@@ -155,9 +171,95 @@ export function Empty({ text }: { text?: string }) {
 export function Section({ title, children, action }: { title: string; children: ReactNode; action?: ReactNode }) {
   const t = useTheme();
   return (
-    <View style={{ gap: t.spacing.sm }}>
-      <Row style={{ justifyContent: 'space-between' }}><Text variant="title">{title}</Text>{action}</Row>
+    <View style={{ gap: t.spacing.sm, marginTop: t.spacing.xs }}>
+      <Row style={{ justifyContent: 'space-between', alignItems: 'flex-end' }}><Heading title={title} />{action}</Row>
       {children}
+    </View>
+  );
+}
+
+/** A serif heading with the short gold rule under it. */
+export function Heading({ title, size = 'title' }: { title: string; size?: 'title' | 'headline' }) {
+  const t = useTheme();
+  return (
+    <View style={{ gap: 2, flexShrink: 1 }}>
+      <Text variant={size}>{title}</Text>
+      <View style={{ width: 32, height: 2, borderRadius: 1, backgroundColor: t.colors.primary, alignSelf: 'flex-start' }} />
+    </View>
+  );
+}
+
+/** A money amount or count in bold Cairo, which keeps digits crisp at large sizes. */
+export function Figure({ value, size = 26, color, testID }: { value: string; size?: number; color?: string; testID?: string }) {
+  const t = useTheme();
+  const { rtl } = useI18n();
+  return (
+    <RNText testID={testID} style={{ ...font('bold'), fontSize: size, lineHeight: Math.round(size * 1.35), color: color ?? t.colors.text, textAlign: rtl ? 'right' : 'left', writingDirection: rtl ? 'rtl' : 'ltr' }}>
+      {value}
+    </RNText>
+  );
+}
+
+/** Small gold label above a heading ("TODAY · BRANCH"). */
+export function Eyebrow({ children, testID }: { children: ReactNode; testID?: string }) {
+  const t = useTheme();
+  return <Text testID={testID} variant="caption" color={t.colors.primary} style={font('bold')}>{children}</Text>;
+}
+
+/** Thin gold rule with scissors in the middle: separates a screen's parts the way a shop menu does. */
+export function Ornament({ icon = 'cut' }: { icon?: 'cut' | 'star' | 'ellipse' }) {
+  const t = useTheme();
+  const line = <View style={{ flex: 1, height: 1, backgroundColor: t.colors.border }} />;
+  return (
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ flexDirection: 'row', alignItems: 'center', gap: t.spacing.md, paddingVertical: t.spacing.sm }}>
+      {line}<Ionicons name={icon} size={16} color={t.colors.primary} />{line}
+    </View>
+  );
+}
+
+/**
+ * The top of a main screen: a dark panel edged in gold with an eyebrow, a serif headline,
+ * a line under it and optional content (actions, figures).
+ */
+export function Hero({ eyebrow, title, subtitle, children, testID }: { eyebrow?: string; title: string; subtitle?: string; children?: ReactNode; testID?: string }) {
+  const t = useTheme();
+  return (
+    <View testID={testID} style={{ backgroundColor: palette.ink, borderRadius: t.radius.lg, borderWidth: 1, borderColor: t.colors.border, padding: t.spacing.xl, gap: t.spacing.sm, overflow: 'hidden' }}>
+      <View style={{ position: 'absolute', top: 0, start: 0, end: 0, height: 2, backgroundColor: t.colors.primary, opacity: 0.8 }} />
+      {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
+      <Text variant="headline" numberOfLines={2}>{title}</Text>
+      {subtitle ? <Text muted>{subtitle}</Text> : null}
+      {children}
+    </View>
+  );
+}
+
+/** Numbered steps joined by a line, the current one in gold (booking and sign-up flows). */
+export function Stepper({ steps, current }: { steps: string[]; current: number }) {
+  const t = useTheme();
+  const { lang } = useI18n();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
+      {steps.map((label, i) => {
+        const done = i < current;
+        const on = i === current;
+        return (
+          <View key={label} style={{ flex: 1, alignItems: 'center', gap: 4 }} accessibilityState={{ selected: on }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', alignSelf: 'stretch' }}>
+              <View style={{ flex: 1, height: 1, backgroundColor: i === 0 ? 'transparent' : done || on ? t.colors.primary : t.colors.border }} />
+              <View style={{
+                width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', borderWidth: 1,
+                borderColor: done || on ? t.colors.primary : t.colors.border, backgroundColor: on ? t.colors.primary : done ? t.colors.primarySoft : 'transparent',
+              }}>
+                {done ? <Ionicons name="checkmark" size={16} color={t.colors.primary} />
+                  : <RNText style={{ ...font('bold'), color: on ? t.colors.primaryText : t.colors.textMuted }}>{formatNumber(i + 1, lang)}</RNText>}
+              </View>
+              <View style={{ flex: 1, height: 1, backgroundColor: i === steps.length - 1 ? 'transparent' : done ? t.colors.primary : t.colors.border }} />
+            </View>
+            <Text variant="caption" color={on ? t.colors.text : t.colors.textMuted} style={{ textAlign: 'center', ...(on ? font('bold') : {}) }} numberOfLines={1}>{label}</Text>
+          </View>
+        );
+      })}
     </View>
   );
 }

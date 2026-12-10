@@ -159,3 +159,10 @@ export interface CashClosing {
   expected_cash: Money; counted_cash: Money; difference: Money; float_kept: Money; deposited: Money; notes: string | null;
   closed_at: string; closed_by_name: string | null; voided_at: string | null; void_reason: string | null;
 }
+export type ExpenseCategory = 'rent' | 'salaries' | 'utilities' | 'supplies' | 'marketing' | 'maintenance' | 'other';
+export interface Expense {
+  id: string; branch_id: string | null; category: ExpenseCategory; amount: Money; currency: string; expense_date: string;
+  payment_method: 'cash' | 'card' | 'mobile_wallet' | 'bank_transfer'; description: string | null; receipt_url: string | null;
+  recorded_by_name: string | null; created_at: string; voided_at: string | null; void_reason: string | null;
+}
+export interface ExpenseSummary { total_amount: Money; by_category: Partial<Record<ExpenseCategory, Money>>; by_method: Record<string, Money> }

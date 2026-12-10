@@ -33,6 +33,7 @@ export const PERMISSIONS = {
   INVENTORY_MANAGE: 'inventory.manage',
   EXPENSES_READ: 'expenses.read',
   EXPENSES_MANAGE: 'expenses.manage',
+  EXPENSES_VOID: 'expenses.void',
   COMMISSIONS_READ: 'commissions.read',
   COMMISSIONS_READ_OWN: 'commissions.read_own',
   COMMISSIONS_MANAGE: 'commissions.manage',

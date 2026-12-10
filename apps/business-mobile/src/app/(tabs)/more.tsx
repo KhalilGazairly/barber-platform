@@ -46,6 +46,9 @@ export default function More() {
       {s.can(PERMISSIONS.CASH_CLOSE) || s.can(PERMISSIONS.REPORTS_READ) ? (
         <Entry icon="lock-closed-outline" title={t('cash.title')} hint={t('cash.entryHint')} testID="cash-entry" onPress={() => router.push('/cash')} />
       ) : null}
+      {s.can(PERMISSIONS.EXPENSES_READ) || s.can(PERMISSIONS.EXPENSES_MANAGE) ? (
+        <Entry icon="receipt-outline" title={t('exp.title')} hint={t('exp.entryHint')} testID="expenses-entry" onPress={() => router.push('/expenses')} />
+      ) : null}
       {s.can(PERMISSIONS.REPORTS_READ) ? (
         <Entry icon="bar-chart-outline" title={t('rep.title')} hint={t('rep.entryHint')} testID="reports-entry" onPress={() => router.push('/reports')} />
       ) : null}

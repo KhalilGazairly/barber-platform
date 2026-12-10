@@ -7,6 +7,7 @@ import {
   Button, Card, Choice, ErrorView, Input, Loading, Row, Screen, Section, Text, cairoDate, confirmAction, errorMessage, formatDate, formatMoney, formatNumber, formatTime,
   haptic, notify, useI18n, useTheme,
 } from '@barber/mobile-core';
+import { router } from 'expo-router';
 import { api } from '../lib/api';
 import { useSession } from '../lib/session';
 import { newKey } from '../lib/use-catalog';
@@ -94,12 +95,13 @@ export default function CashClose() {
       {d.closing ? <Closed c={d.closing} changed={d.changed_since_close} expectedNow={d.expected_cash} onChanged={refresh} /> : (
         <>
           <Card>
-            <Line label={t('cash.opening')} value={money(d.opening_float)} />
+            <Line label={t('cash.opening')} value={money(firstEver && opening && amountOk(o) ? o : d.opening_float)} />
             <Line label={`+ ${t('cash.in')}`} value={money(d.cash_in)} testID="cash-in" />
             {Number(d.cash_refunds) > 0 ? <Line label={`− ${t('cash.refunds')}`} value={money(d.cash_refunds)} /> : null}
             {Number(d.cash_expenses) > 0 ? <Line label={`− ${t('cash.expenses')}`} value={money(d.cash_expenses)} /> : null}
             {Number(d.cash_payouts) > 0 ? <Line label={`− ${t('cash.payouts')}`} value={money(d.cash_payouts)} /> : null}
             <Line bold label={`= ${t('cash.expected')}`} value={money(expected)} testID="cash-expected" />
+            {s.can(PERMISSIONS.EXPENSES_MANAGE) ? <Button variant="ghost" title={`+ ${t('exp.add')}`} onPress={() => router.push('/expenses')} testID="cash-add-expense" /> : null}
           </Card>
           <Card>
             <Line label={t('cash.sales')} value={`${money(d.sales.total)} · ${t('rep.invoices', { n: formatNumber(d.sales.invoices, lang) })}`} />

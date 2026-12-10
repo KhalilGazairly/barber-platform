@@ -4,17 +4,17 @@
  * `src/ui` folder and consume these tokens.
  */
 export const palette = {
-  ink: '#0E0F12',
-  charcoal: '#17191E',
-  graphite: '#23262D',
-  slate: '#3A3F4A',
-  mist: '#8A90A0',
-  cloud: '#E7E9EE',
-  paper: '#F7F7F5',
+  ink: '#080706', // deepest black: heroes and tickets, a step below the page
+  charcoal: '#16130F',
+  graphite: '#221E18',
+  slate: '#3A342B',
+  mist: '#A39B8E',
+  cloud: '#E9E3D8',
+  paper: '#F6F1E8', // warm off-white, like the shop's printed menu
   white: '#FFFFFF',
-  brass: '#C8A15A', // primary accent – barber brass
-  brassDark: '#A9843F',
-  brassLight: '#E9D3A4',
+  brass: '#C9A063', // primary accent – barber brass / gold leaf
+  brassDark: '#A47B3F',
+  brassLight: '#E6D2AE',
   oxblood: '#7A2E2E', // barber-pole stripe and leather-chair red
   oxbloodLight: '#F3E3E1',
   success: '#2F9E6B',
@@ -32,6 +32,8 @@ export interface ThemeColors {
   textMuted: string;
   primary: string;
   primaryText: string;
+  /** Gold wash behind selected rows, chips and icon tiles. */
+  primarySoft: string;
   success: string;
   warning: string;
   danger: string;
@@ -41,41 +43,49 @@ export interface ThemeColors {
 export const lightColors: ThemeColors = {
   background: palette.paper,
   surface: palette.white,
-  surfaceAlt: '#EFEFEA',
-  border: palette.cloud,
-  text: palette.ink,
-  textMuted: '#5B6170',
+  surfaceAlt: '#EFE9DE',
+  border: '#E4DCCD',
+  text: '#15120E',
+  textMuted: '#6B6255',
   primary: palette.brassDark,
   primaryText: palette.white,
+  primarySoft: '#F4EAD5',
   success: palette.success,
   warning: palette.warning,
   danger: palette.danger,
   info: palette.info,
 };
 
+/**
+ * The brand look: a dark, warm shop interior with gold accents
+ * (leather, walnut and brass), the default in every app.
+ */
 export const darkColors: ThemeColors = {
-  background: palette.ink,
-  surface: palette.charcoal,
-  surfaceAlt: palette.graphite,
-  border: '#2C3038',
-  text: '#F2F2EF',
-  textMuted: palette.mist,
+  background: '#0F0D0A',
+  surface: '#18150F',
+  surfaceAlt: '#221E17',
+  border: '#2F2920',
+  text: '#F4EFE6',
+  textMuted: '#A39B8E',
   primary: palette.brass,
-  primaryText: palette.ink,
-  success: '#3DBB82',
-  warning: '#F0B13A',
-  danger: '#E8645B',
-  info: '#6B9BE6',
+  primaryText: '#16120B',
+  primarySoft: 'rgba(201,160,99,0.14)',
+  success: '#4CB782',
+  warning: '#E3A93B',
+  danger: '#E2645A',
+  info: '#7FA6D9',
 };
 
 export const spacing = { xxs: 2, xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xxxl: 48 } as const;
-export const radius = { sm: 6, md: 10, lg: 16, pill: 999 } as const;
+export const radius = { sm: 4, md: 8, lg: 12, pill: 999 } as const;
 
 export const typography = {
-  /** Cairo covers Arabic + Latin with a consistent geometric feel. */
+  /** Cairo covers Arabic + Latin with a consistent geometric feel for reading and numbers. */
   fontFamily: { regular: 'Cairo_400Regular', medium: 'Cairo_600SemiBold', bold: 'Cairo_700Bold' },
-  size: { caption: 12, body: 15, bodyLg: 17, title: 20, headline: 26, display: 34 },
-  lineHeight: { caption: 16, body: 22, bodyLg: 24, title: 28, headline: 34, display: 42 },
+  /** Amiri, a classic Naskh with a book-serif Latin, sets screen titles and headings like a shop sign. */
+  displayFamily: 'Amiri_700Bold',
+  size: { caption: 12, body: 15, bodyLg: 17, title: 21, headline: 28, display: 38 },
+  lineHeight: { caption: 16, body: 22, bodyLg: 24, title: 32, headline: 42, display: 56 },
 } as const;
 
 export type StatusTone = 'neutral' | 'info' | 'success' | 'warning' | 'danger';

@@ -71,3 +71,12 @@ export function Field({ label, error, children }: { label: string; error?: strin
     </label>
   );
 }
+
+/** The brand's scissors mark, drawn in gold. */
+export function Scissors({ size = 22 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
+      <circle cx="6" cy="6" r="3" /><circle cx="6" cy="18" r="3" /><path d="M8.6 7.6 20 18M8.6 16.4 20 6M14 12h.01" />
+    </svg>
+  );
+}

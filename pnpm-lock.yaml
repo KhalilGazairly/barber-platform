@@ -19,6 +19,9 @@ importers:
       '@barber/validation':
         specifier: workspace:*
         version: link:../../packages/validation
+      '@fontsource/amiri':
+        specifier: 5.3.1
+        version: 5.3.1
       '@fontsource/cairo':
         specifier: 5.3.1
         version: 5.3.1
@@ -216,6 +219,9 @@ importers:
       '@barber/validation':
         specifier: workspace:*
         version: link:../../packages/validation
+      '@expo-google-fonts/amiri':
+        specifier: 0.4.1
+        version: 0.4.1
       '@expo-google-fonts/cairo':
         specifier: 0.4.2
         version: 0.4.2
@@ -343,6 +349,9 @@ importers:
       '@barber/validation':
         specifier: workspace:*
         version: link:../../packages/validation
+      '@expo-google-fonts/amiri':
+        specifier: 0.4.1
+        version: 0.4.1
       '@expo-google-fonts/cairo':
         specifier: 0.4.2
         version: 0.4.2
@@ -537,6 +546,9 @@ importers:
         specifier: '*'
         version: 5.11.1(react-native@0.88.2(@babel/core@7.29.17)(@react-native/metro-config@0.88.2(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)
     devDependencies:
+      '@expo-google-fonts/amiri':
+        specifier: 0.4.1
+        version: 0.4.1
       '@expo-google-fonts/cairo':
         specifier: 0.4.2
         version: 0.4.2
@@ -1243,6 +1255,9 @@ packages:
       '@noble/hashes':
         optional: true
 
+  '@expo-google-fonts/amiri@0.4.1':
+    resolution: {integrity: sha512-JTZUZ4olyqGeXu5UBWVEerrbym/MD9U3wU8qzSg8z4qEtHFKAI3uPg2DuytfeRmJ6EppaHLYsYqpGerMOrpJeA==}
+
   '@expo-google-fonts/cairo@0.4.2':
     resolution: {integrity: sha512-iWXHgE4MH6BfFqs8IxhbjNphAboUsb8NSEVIf1kWVGkiwCkAXDHxotgASabuPhhM1SQQXrgOPdmjT9VyeakM3Q==}
 
@@ -1496,6 +1511,9 @@ packages:
   '@firebase/util@1.15.3':
     resolution: {integrity: sha512-c/z/gaIlaaLZEuGbE6sLUuJ61tskg1JghvhcNQzW948ASBinbVBBRnZTC4b4yt4LaEtJQkYlyzqLHcutFwEIvA==}
     engines: {node: '>=20.0.0'}
+
+  '@fontsource/amiri@5.3.1':
+    resolution: {integrity: sha512-WJyNWpCMseN5D6Mazjw+4uomW6pf5dceZ4s+O8Rgpx1a1wrUxphOltmY9PYvuQWULWPKu5bswfmcX+vD5uRKVQ==}
 
   '@fontsource/cairo@5.3.1':
     resolution: {integrity: sha512-cjV/QYOluvnLPCMma+gsMsHvNCnz++q9sEZrJlm0BMKT0JY+2MMr6AaaWOufVQxKxLQD4oXwvxEg/g2gGPilRg==}
@@ -8013,6 +8031,8 @@ snapshots:
     optionalDependencies:
       '@noble/hashes': 1.8.2
 
+  '@expo-google-fonts/amiri@0.4.1': {}
+
   '@expo-google-fonts/cairo@0.4.2': {}
 
   '@expo/cli@58.1.24(@expo/dom-webview@58.0.2)(@expo/metro-runtime@58.0.19)(expo-constants@58.0.16)(expo-font@58.0.12(expo@58.1.2)(react-native@0.88.2(@babel/core@7.29.17)(@react-native/metro-config@0.88.2(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0))(expo-router@58.0.35)(expo@58.1.2)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.17)(@react-native/metro-config@0.88.2(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)(typescript@6.0.3)':
@@ -8451,6 +8471,8 @@ snapshots:
   '@firebase/util@1.15.3':
     dependencies:
       tslib: 2.9.1
+
+  '@fontsource/amiri@5.3.1': {}
 
   '@fontsource/cairo@5.3.1': {}
 

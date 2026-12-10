@@ -119,11 +119,12 @@ export type IconName = ComponentProps<typeof Ionicons>['name'];
 
 /** A rounded tile holding an icon: service rows, action tiles, empty states. */
 export function IconTile({ name, size = 44, tone = 'brass' }: { name: IconName; size?: number; tone?: 'brass' | 'ink' | 'oxblood' }) {
-  const bg = tone === 'ink' ? palette.ink : tone === 'oxblood' ? palette.oxbloodLight : '#F4EAD5';
-  const fg = tone === 'ink' ? palette.brass : tone === 'oxblood' ? palette.oxblood : palette.brassDark;
+  const t = useTheme();
+  const bg = tone === 'ink' ? t.colors.surfaceAlt : tone === 'oxblood' ? 'rgba(122,46,46,0.28)' : t.colors.primarySoft;
+  const fg = tone === 'oxblood' ? '#E39A8F' : t.colors.primary;
   return (
-    <View style={{ width: size, height: size, borderRadius: size * 0.3, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}>
-      <Ionicons name={name} size={size * 0.52} color={fg} />
+    <View style={{ width: size, height: size, borderRadius: size * 0.28, backgroundColor: bg, borderWidth: 1, borderColor: tone === 'brass' ? 'rgba(201,160,99,0.28)' : t.colors.border, alignItems: 'center', justifyContent: 'center' }}>
+      <Ionicons name={name} size={size * 0.5} color={fg} />
     </View>
   );
 }

@@ -89,6 +89,7 @@ export const createExpenseSchema = z.object({
   payment_method: paymentMethod.default('cash'),
   description: z.string().max(500).optional(),
   receipt_url: z.url().max(500).optional(),
+  idempotency_key: z.string().min(8).max(100).optional(),
 });
 export type CreateExpenseInput = z.infer<typeof createExpenseSchema>;
 
@@ -98,6 +99,7 @@ export const expenseListQuery = z.object({
   branch_id: z.uuid().optional(),
   from: isoDate.optional(),
   to: isoDate.optional(),
+  include_voided: z.enum(['true', 'false']).optional().transform((v) => v === 'true'),
 });
 export type ExpenseListQuery = z.infer<typeof expenseListQuery>;
 

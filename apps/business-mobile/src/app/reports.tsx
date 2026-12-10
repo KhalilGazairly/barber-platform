@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
-import { Avatar, Card, Choice, EmptyState, ErrorView, Loading, Row, Screen, Section, Text, formatDate, formatMoney, formatNumber, useI18n, useTheme } from '@barber/mobile-core';
+import {
+  Avatar, Card, Choice, EmptyState, ErrorView, Figure, Loading, Row, Screen, Section, Text, formatDate, formatMoney, formatNumber, useI18n, useTheme,
+} from '@barber/mobile-core';
 import { api } from '../lib/api';
 import { useSession } from '../lib/session';
 import { period, type Period, type PeriodKey } from '../lib/periods';
@@ -71,12 +73,12 @@ function Sales({ p }: { p: Period }) {
       <Row>
         <Card style={{ flex: 1 }}>
           <Text variant="caption" muted>{t('rep.sales')}</Text>
-          <Text variant="title" testID="rep-sales">{money(x.sales)}</Text>
+          <Figure testID="rep-sales" value={money(x.sales)} />
           <Text variant="caption" muted>{t('rep.invoices', { n: formatNumber(Number(x.invoices), lang) })}</Text>
         </Card>
         <Card style={{ flex: 1 }}>
           <Text variant="caption" muted>{t('rep.profit')}</Text>
-          <Text variant="title" color={profit < 0 ? theme.colors.danger : theme.colors.success} testID="rep-profit">{money(x.net_profit)}</Text>
+          <Figure color={profit < 0 ? theme.colors.danger : theme.colors.success} testID="rep-profit" value={money(x.net_profit)} />
           <Text variant="caption" muted>{t('rep.profitHint')}</Text>
         </Card>
       </Row>
@@ -182,7 +184,7 @@ function Customers({ p }: { p: Period }) {
   const d = q.data;
   const tile = (label: string, n: number) => (
     <Card style={{ flex: 1, alignItems: 'center' }}>
-      <Text variant="title">{formatNumber(n, lang)}</Text>
+      <Figure value={formatNumber(n, lang)} />
       <Text variant="caption" muted>{label}</Text>
     </Card>
   );

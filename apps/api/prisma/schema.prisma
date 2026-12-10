@@ -597,12 +597,15 @@ model expenses {
   voided_by_user_id                         String?        @db.Uuid
   created_at                                DateTime       @default(now()) @db.Timestamptz(6)
   updated_at                                DateTime       @default(now()) @db.Timestamptz(6)
+  idempotency_key                           String?
   users_expenses_recorded_by_user_idTousers users?         @relation("expenses_recorded_by_user_idTousers", fields: [recorded_by_user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   branches                                  branches?      @relation(fields: [salon_id, branch_id], references: [salon_id, id], onDelete: NoAction, onUpdate: NoAction)
   salons                                    salons         @relation(fields: [salon_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   users_expenses_voided_by_user_idTousers   users?         @relation("expenses_voided_by_user_idTousers", fields: [voided_by_user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
+  @@unique([salon_id, idempotency_key], map: "uq_expenses_idempotency")
   @@index([salon_id, expense_date], map: "idx_expenses_date")
+  @@index([salon_id, branch_id, expense_date], map: "idx_expenses_branch_date")
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.

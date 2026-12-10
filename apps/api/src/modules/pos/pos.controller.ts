@@ -136,7 +136,7 @@ export class InventoryController {
 export class ExpensesController {
   constructor(private readonly svc: ExpensesService) {}
 
-  @RequirePermissions(PERMISSIONS.EXPENSES_READ) @Get() @ApiZodQuery(expenseListQuery)
+  @RequireAnyPermission(PERMISSIONS.EXPENSES_READ, PERMISSIONS.EXPENSES_MANAGE) @Get() @ApiZodQuery(expenseListQuery)
   list(@Tenant() c: TenantContext, @Query(zod(expenseListQuery)) q: ExpenseListQuery) {
     return this.svc.list(c, q);
   }
@@ -146,7 +146,7 @@ export class ExpensesController {
     return this.svc.create(c, b, m);
   }
 
-  @RequirePermissions(PERMISSIONS.EXPENSES_MANAGE) @Post(':id/void') @HttpCode(200) @ApiZodBody(voidSchema)
+  @RequirePermissions(PERMISSIONS.EXPENSES_VOID) @Post(':id/void') @HttpCode(200) @ApiZodBody(voidSchema)
   void(@Tenant() c: TenantContext, @Param('id', ParseUUIDPipe) id: string, @Body(zod(voidSchema)) b: VoidInput, @ReqMeta() m: RequestMeta) {
     return this.svc.void(c, id, b.reason, m);
   }

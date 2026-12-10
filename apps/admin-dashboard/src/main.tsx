@@ -7,6 +7,7 @@ import { I18nProvider } from './lib/i18n';
 import '@fontsource/cairo/400.css';
 import '@fontsource/cairo/600.css';
 import '@fontsource/cairo/700.css';
+import '@fontsource/amiri/700.css';
 import './styles.css';
 
 const queryClient = new QueryClient({
