@@ -115,6 +115,53 @@ Arabic is the default language and the apps force RTL layout when Arabic is acti
 * PostgreSQL PITR + daily snapshots; test restores. Financial tables are append-only, so restores are auditable.
 * Never use production data in development or tests; `pnpm db:seed` creates a demo salon through the API.
 
+## Free trial server (Render + Neon)
+
+For trying the platform with test users only, not for real customers. Everything runs on free tiers.
+
+| Piece | Where | Notes |
+|---|---|---|
+| PostgreSQL | Neon free project | Does not expire. Its owner role can create roles, and the roles it creates do not bypass RLS. |
+| API + jobs | Render free web service (Docker) | Sleeps after 15 minutes idle. The first request after that takes about a minute. |
+| Redis | Render free Key Value | Queues and rate limits; not persisted. |
+| Business / customer / admin web | Three Render static sites | Built with the API address baked in. |
+
+`render.yaml` at the repository root describes all of it.
+
+### Steps
+
+1. In Neon, create a project in the Frankfurt region. Copy its connection string (the owner role, the direct or pooled host both work).
+2. In Render, choose **New → Blueprint** and connect this repository and branch.
+3. Render asks for the values marked `sync: false`:
+   - `MIGRATION_DATABASE_URL`: the Neon connection string.
+   - `ADMIN_PHONE`: an Egyptian mobile number in +20 form.
+   - `ADMIN_PASSWORD`: at least 12 characters.
+4. Deploy. Render generates the other secrets itself.
+
+If Render reports a service name as taken, change the `k7q2` suffix in every place it appears in `render.yaml`. The service names fix the public addresses, which both CORS and the web builds use.
+
+### What the container does at start (`apps/api/src/release.ts`)
+
+1. Connects as the Neon owner on the direct (non-pooler) host.
+2. Creates the `app_runtime` and `barber_app` roles if they are missing, and sets `barber_app`'s password to `DB_APP_PASSWORD`.
+3. Refuses to start if `barber_app` can bypass RLS.
+4. Runs `prisma migrate deploy`.
+5. Creates or updates the SUPER_ADMIN from `ADMIN_PHONE` / `ADMIN_PASSWORD`.
+6. Starts the API as `barber_app`, so RLS applies.
+
+Each step is idempotent, so restarts and redeploys are safe.
+
+### Demo mode (`DEMO_MODE=true`)
+
+There is no SMS provider on the trial server. Instead:
+
+- The OTP send endpoints return the code as `demo_code`.
+- The apps show the code on screen and fill it in.
+- Push notifications are only logged.
+- Uploads are stored on the container disk. They are lost on every redeploy or restart.
+
+Demo mode is also the only way production accepts the console SMS, log push and local storage drivers. Never turn it on where real customers sign in.
+
 ## Local development
 
 ```bash

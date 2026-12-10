@@ -43,18 +43,24 @@ export const apiEnvSchema = z
     S3_FORCE_PATH_STYLE: bool.default(false),
     JOBS_ENABLED: bool.default(true),
     CORS_ORIGINS: z.string().default(''),
+    /**
+     * A public trial server without paid services: verification codes are returned to the app
+     * instead of sent by SMS, push is logged and uploads stay on the server's disk. Never set it
+     * on a server with real customers.
+     */
+    DEMO_MODE: bool.default(false),
   })
   .superRefine((env, ctx) => {
-    if (env.NODE_ENV === 'production' && env.SMS_DRIVER === 'console') {
+    if (env.NODE_ENV === 'production' && !env.DEMO_MODE && env.SMS_DRIVER === 'console') {
       ctx.addIssue({ code: 'custom', path: ['SMS_DRIVER'], message: 'console SMS driver is not allowed in production' });
     }
-    if (env.NODE_ENV === 'production' && env.PUSH_DRIVER === 'log') {
+    if (env.NODE_ENV === 'production' && !env.DEMO_MODE && env.PUSH_DRIVER === 'log') {
       ctx.addIssue({ code: 'custom', path: ['PUSH_DRIVER'], message: 'log push driver is not allowed in production' });
     }
     if (env.PUSH_DRIVER === 'fcm' && !env.FCM_SERVICE_ACCOUNT_BASE64) {
       ctx.addIssue({ code: 'custom', path: ['FCM_SERVICE_ACCOUNT_BASE64'], message: 'FCM_SERVICE_ACCOUNT_BASE64 is required for the fcm push driver' });
     }
-    if (env.NODE_ENV === 'production' && env.STORAGE_DRIVER === 'local') {
+    if (env.NODE_ENV === 'production' && !env.DEMO_MODE && env.STORAGE_DRIVER === 'local') {
       ctx.addIssue({ code: 'custom', path: ['STORAGE_DRIVER'], message: 'local storage is not allowed in production (containers are stateless): use s3' });
     }
     if (env.STORAGE_DRIVER === 's3' && (!env.S3_BUCKET || !env.PUBLIC_UPLOADS_URL)) {

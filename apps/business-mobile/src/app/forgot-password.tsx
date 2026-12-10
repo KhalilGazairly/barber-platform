@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { router } from 'expo-router';
-import { Button, Input, Screen, Text, errorMessage, haptic, toE164, useI18n, useTheme } from '@barber/mobile-core';
+import { Button, DemoCode, Input, Screen, Text, errorMessage, haptic, toE164, useI18n, useTheme } from '@barber/mobile-core';
 import { api } from '../lib/api';
 import { useSession } from '../lib/session';
 import { asciiDigits } from '../components/setup-ui';
@@ -13,6 +13,7 @@ export default function ForgotPassword() {
   const [step, setStep] = useState<1 | 2>(1);
   const [phone, setPhone] = useState('');
   const [code, setCode] = useState('');
+  const [demoCode, setDemoCode] = useState<string | null>(null);
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -24,7 +25,9 @@ export default function ForgotPassword() {
     try { await fn(); } catch (e) { haptic.warning(); setError(errorMessage(e, t)); } finally { setBusy(false); }
   };
   const send = () => run(async () => {
-    await api.auth.sendOtp({ phone: e164!, purpose: 'reset_password' });
+    const r = await api.auth.sendOtp({ phone: e164!, purpose: 'reset_password' });
+    setDemoCode(r.demo_code ?? null);
+    if (r.demo_code) setCode(r.demo_code);
     setStep(2);
   });
   const save = () => run(async () => {
@@ -52,6 +55,7 @@ export default function ForgotPassword() {
       ) : (
         <>
           <Text bold>{e164}</Text>
+          <DemoCode code={demoCode} label={t('demo.code')} />
           <Input label={t('reg.code')} keyboardType="number-pad" value={code} onChangeText={setCode} maxLength={6} testID="pw-code" />
           <Input label={t('pw.new')} secureTextEntry autoCapitalize="none" value={password} onChangeText={setPassword} testID="pw-new" />
           <Button title={t('pw.submit')} onPress={save} loading={busy} testID="pw-save" />

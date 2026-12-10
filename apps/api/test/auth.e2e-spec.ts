@@ -34,7 +34,8 @@ describe('Authentication (integration)', () => {
 
   it('rejects an expired OTP', async () => {
     const phone = nextPhone();
-    await t.http().post('/api/v1/auth/send-otp').send({ phone, purpose: 'register' }).expect(200);
+    const sent = await t.http().post('/api/v1/auth/send-otp').send({ phone, purpose: 'register' }).expect(200);
+    expect(sent.body.data.demo_code).toBeUndefined(); // only demo servers reveal the code
     await t.prisma.otp_verifications.updateMany({ where: { phone_normalized: phone }, data: { expires_at: new Date(Date.now() - 1000) } });
     const res = await t.http().post('/api/v1/auth/verify-otp').send({ phone, purpose: 'register', code: lastOtp(t, phone) });
     expect(res.status).toBe(422);

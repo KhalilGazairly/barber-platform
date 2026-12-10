@@ -289,3 +289,18 @@ export function SwitchRow({ label, hint, value, onValueChange, disabled, testID 
 export function Choice<V extends string | number>({ options, value, onChange }: { options: { value: V; label: string }[]; value: V | undefined; onChange: (v: V) => void }) {
   return <Row wrap>{options.map((o) => <Chip key={String(o.value)} label={o.label} selected={o.value === value} onPress={() => onChange(o.value)} />)}</Row>;
 }
+
+/**
+ * Trial servers have no SMS gateway: the API hands back the code it would have texted
+ * and the sign-in screens show it here (and fill it in).
+ */
+export function DemoCode({ code, label }: { code?: string | null; label: string }) {
+  const t = useTheme();
+  if (!code) return null;
+  return (
+    <View testID="demo-code" style={{ borderWidth: 1, borderColor: t.colors.primary, backgroundColor: t.colors.primarySoft, borderRadius: t.radius.md, padding: t.spacing.md, gap: 2 }}>
+      <Text variant="caption" color={t.colors.primary} style={font('bold')}>{label}</Text>
+      <Figure value={code} size={24} />
+    </View>
+  );
+}

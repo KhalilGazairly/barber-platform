@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { BarberPole, Button, Input, Screen, Text, errorMessage, haptic, toE164, useI18n, useTheme } from '@barber/mobile-core';
+import { BarberPole, Button, DemoCode, Input, Screen, Text, errorMessage, haptic, toE164, useI18n, useTheme } from '@barber/mobile-core';
 import { api } from '../lib/api';
 import { useSession } from '../lib/session';
 import { Field, asciiDigits, v } from '../components/setup-ui';
@@ -25,6 +25,7 @@ export default function Register() {
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [phone, setPhone] = useState('');
   const [code, setCode] = useState('');
+  const [demoCode, setDemoCode] = useState<string | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -42,7 +43,9 @@ export default function Register() {
   };
   const send = () => run(async () => {
     if (!e164) throw { message: t('login.invalidPhone') };
-    await api.auth.sendOtp({ phone: e164, purpose: 'register' });
+    const r = await api.auth.sendOtp({ phone: e164, purpose: 'register' });
+    setDemoCode(r.demo_code ?? null);
+    if (r.demo_code) setCode(r.demo_code);
     setStep(2);
   });
   const verify = () => run(async () => {
@@ -79,6 +82,7 @@ export default function Register() {
       {step === 2 ? (
         <>
           <Text bold>{e164}</Text>
+          <DemoCode code={demoCode} label={t('demo.code')} />
           <Input label={t('reg.code')} keyboardType="number-pad" value={code} onChangeText={setCode} maxLength={6} autoFocus testID="reg-code" />
           <Button title={t('reg.verify')} onPress={verify} loading={busy} testID="reg-verify" />
           <Button title={t('reg.resend')} variant="ghost" onPress={send} disabled={busy} />

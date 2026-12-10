@@ -56,7 +56,8 @@ export class OtpService {
 
   /* ---------------------------------------------------------------- business users */
 
-  async sendUserOtp(phone: string, purpose: otp_purpose, ip?: string, deliver = true): Promise<void> {
+  /** Returns the code when it was delivered (demo servers show it in the app), otherwise null. */
+  async sendUserOtp(phone: string, purpose: otp_purpose, ip?: string, deliver = true): Promise<string | null> {
     const recent = await this.prisma.otp_verifications.findMany({
       where: { phone_normalized: phone, purpose, created_at: { gt: new Date(Date.now() - 3_600_000) } },
       orderBy: { created_at: 'desc' },
@@ -76,7 +77,9 @@ export class OtpService {
     });
     // `deliver=false` keeps response timing/shape identical for unknown accounts
     // without sending SMS to numbers that have no account (anti-enumeration).
-    if (deliver) await this.sms.send(phone, MESSAGES[purpose](code));
+    if (!deliver) return null;
+    await this.sms.send(phone, MESSAGES[purpose](code));
+    return code;
   }
 
   /** Verifies the code; returns a one-time verification token for follow-up calls. */

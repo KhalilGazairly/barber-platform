@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useMutation } from '@tanstack/react-query';
 import { ApiError } from '@barber/api-client';
 import { View } from 'react-native';
-import { BarberPole, Button, Input, Screen, Text, errorMessage, haptic, toE164, useI18n, useTheme } from '@barber/mobile-core';
+import { BarberPole, Button, DemoCode, Input, Screen, Text, errorMessage, haptic, toE164, useI18n, useTheme } from '@barber/mobile-core';
 import { api } from '../lib/api';
 import { useSession } from '../lib/session';
 import { registerForPush } from '../lib/push';
@@ -18,6 +18,7 @@ export default function Login() {
   const session = useSession();
   const [phone, setPhone] = useState('');
   const [code, setCode] = useState('');
+  const [demoCode, setDemoCode] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [step, setStep] = useState<'phone' | 'code'>('phone');
   const [needName, setNeedName] = useState(false);
@@ -26,7 +27,7 @@ export default function Login() {
 
   const send = useMutation({
     mutationFn: () => api.auth.sendOtp(e164!),
-    onSuccess: () => { setStep('code'); setCode(''); setNeedName(false); setError(null); },
+    onSuccess: (r) => { setStep('code'); setDemoCode(r.demo_code ?? null); setCode(r.demo_code ?? ''); setNeedName(false); setError(null); },
     onError: (e) => setError(errorMessage(e, t)),
   });
   const verify = useMutation({
@@ -61,6 +62,7 @@ export default function Login() {
       ) : (
         <>
           <Text muted>{t('login.codeSent', { phone })}</Text>
+          <DemoCode code={demoCode} label={t('demo.code')} />
           <Input label={t('login.code')} value={code} onChangeText={setCode} keyboardType="number-pad" maxLength={6} textContentType="oneTimeCode" testID="code" />
           {needName ? (
             <>

@@ -1,0 +1,125 @@
+# Free trial deployment on Render (https://render.com/docs/blueprint-spec).
+# The database is a free Neon PostgreSQL project: paste its connection string as
+# MIGRATION_DATABASE_URL when Render asks. See docs/DEPLOYMENT.md, "Free trial server".
+#
+# The service names below fix the public addresses (https://<name>.onrender.com) that the
+# web apps call and the API allows (CORS). If Render reports a name as taken, change the
+# suffix in every place it appears in this file.
+services:
+  - type: web
+    name: barber-eg-api-k7q2
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./infrastructure/docker/api.Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/v1/health
+    envVars:
+      # Trial server: codes shown in the app instead of SMS, push logged, uploads on local disk.
+      - key: DEMO_MODE
+        value: "true"
+      - key: SMS_DRIVER
+        value: console
+      - key: PUSH_DRIVER
+        value: log
+      - key: STORAGE_DRIVER
+        value: local
+      - key: JOBS_ENABLED
+        value: "true"
+      - key: CORS_ORIGINS
+        value: https://barber-eg-salon-k7q2.onrender.com,https://barber-eg-book-k7q2.onrender.com,https://barber-eg-admin-k7q2.onrender.com
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: barber-eg-redis-k7q2
+          property: connectionString
+      # Neon connection string of the database owner (asked for when the Blueprint is created).
+      - key: MIGRATION_DATABASE_URL
+        sync: false
+      - key: DB_APP_PASSWORD
+        generateValue: true
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_CUSTOMER_ACCESS_SECRET
+        generateValue: true
+      - key: OTP_HMAC_SECRET
+        generateValue: true
+      - key: REFRESH_TOKEN_HMAC_SECRET
+        generateValue: true
+      # Platform admin account for the admin dashboard (asked for when the Blueprint is created).
+      - key: ADMIN_PHONE
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_NAME
+        value: Platform Admin
+
+  - type: keyvalue
+    name: barber-eg-redis-k7q2
+    plan: free
+    region: frankfurt
+    maxmemoryPolicy: noeviction
+    ipAllowList: []
+
+  - type: web
+    name: barber-eg-salon-k7q2
+    runtime: static
+    buildCommand: infrastructure/render/build-static.sh business
+    staticPublishPath: apps/business-mobile/dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: EXPO_PUBLIC_API_URL
+        value: https://barber-eg-api-k7q2.onrender.com/api/v1
+      - key: NODE_VERSION
+        value: "22"
+      - key: CI
+        value: "1"
+      - key: EXPO_OFFLINE
+        value: "1"
+
+  - type: web
+    name: barber-eg-book-k7q2
+    runtime: static
+    buildCommand: infrastructure/render/build-static.sh customer
+    staticPublishPath: apps/customer-mobile/dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: EXPO_PUBLIC_API_URL
+        value: https://barber-eg-api-k7q2.onrender.com/api/v1
+      - key: NODE_VERSION
+        value: "22"
+      - key: CI
+        value: "1"
+      - key: EXPO_OFFLINE
+        value: "1"
+
+  - type: web
+    name: barber-eg-admin-k7q2
+    runtime: static
+    buildCommand: infrastructure/render/build-static.sh admin
+    staticPublishPath: apps/admin-dashboard/dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: no-referrer
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+    envVars:
+      - key: VITE_API_URL
+        value: https://barber-eg-api-k7q2.onrender.com/api/v1
+      - key: NODE_VERSION
+        value: "22"

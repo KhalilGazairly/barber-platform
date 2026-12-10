@@ -23,7 +23,7 @@ export function createBusinessClient(o: BusinessClientOptions) {
   return {
     http, tokens,
     auth: {
-      sendOtp: (b: In<typeof V.sendOtpSchema>) => http.post<{ sent: boolean }>('/auth/send-otp', b, { auth: false, salon: false }),
+      sendOtp: (b: In<typeof V.sendOtpSchema>) => http.post<{ sent: boolean; demo_code?: string }>('/auth/send-otp', b, { auth: false, salon: false }),
       verifyOtp: (b: In<typeof V.verifyOtpSchema>) => http.post<{ verification_token: string } | LoginResult>('/auth/verify-otp', b, { auth: false, salon: false }),
       async register(b: In<typeof V.registerSchema>) {
         const r = await http.post<{ user: T.PublicUser; tokens: TokenPair; salon: { id: string; name: string }; branch: { id: string; name: string } }>('/auth/register', b, { auth: false, salon: false });
@@ -194,7 +194,7 @@ export function createCustomerClient(o: CustomerClientOptions) {
       reviews: (sid: string) => http.get<{ average_rating: number | null; count: number; reviews: unknown[] }>(`/public/salons/${id(sid)}/reviews`, undefined, { auth: false, salon: false }),
     },
     auth: {
-      sendOtp: (phone: string) => http.post<{ sent: boolean }>('/customer/auth/send-otp', { salon_id: salon(), phone }, { auth: false, salon: false }),
+      sendOtp: (phone: string) => http.post<{ sent: boolean; demo_code?: string }>('/customer/auth/send-otp', { salon_id: salon(), phone }, { auth: false, salon: false }),
       async verifyOtp(phone: string, code: string, full_name?: string) {
         const r = await http.post<VerifyResult>('/customer/auth/verify-otp', { salon_id: salon(), phone, code, full_name }, { auth: false, salon: false });
         await tokens.set(r.tokens);

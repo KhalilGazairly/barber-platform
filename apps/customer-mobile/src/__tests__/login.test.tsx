@@ -62,3 +62,15 @@ test('asks a new customer for their name and verifies the same code again', asyn
   expect(mockVerifyOtp).toHaveBeenLastCalledWith('+201012345678', '123456', 'Omar Hassan');
   expect(mockSendOtp).toHaveBeenCalledTimes(1); // no second SMS needed
 });
+
+test('on a trial server shows the code the API returned and fills it in', async () => {
+  mockSendOtp.mockResolvedValue({ sent: true, demo_code: '482915' });
+  mockVerifyOtp.mockResolvedValue({ customer: {}, tokens: {}, is_new: false });
+  await renderLogin();
+  await fireEvent.changeText(screen.getByTestId('phone'), '01012345678');
+  await fireEvent.press(screen.getByTestId('send'));
+  expect(await screen.findByTestId('demo-code')).toBeTruthy();
+  expect(screen.getByTestId('code').props.value).toBe('482915');
+  await fireEvent.press(screen.getByTestId('verify'));
+  await waitFor(() => expect(mockVerifyOtp).toHaveBeenCalledWith('+201012345678', '482915', undefined));
+});

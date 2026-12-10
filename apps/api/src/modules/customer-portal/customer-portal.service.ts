@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
+import { ApiEnv } from '@barber/configuration';
 import { ERROR_CODES } from '@barber/shared-types';
 import {
   AvailabilityQuery, CustomerBookingInput, CustomerSendOtpInput, CustomerVerifyOtpInput, DirectoryQuery,
@@ -6,6 +7,7 @@ import {
 } from '@barber/validation';
 import { CustomerContext, RequestMeta } from '../../common/auth-context';
 import { AppError } from '../../common/errors/app-error';
+import { ENV } from '../../config/env';
 import { TenantDb } from '../../database/tenant-db.service';
 import { APPOINTMENT_INCLUDE, AppointmentsService, presentAppointment } from '../appointments/appointments.service';
 import { BookingEngine } from '../appointments/booking.engine';
@@ -31,6 +33,7 @@ export class CustomerPortalService {
     private readonly appointments: AppointmentsService,
     private readonly notifications: NotificationsService,
     private readonly audit: AuditService,
+    @Inject(ENV) private readonly env: ApiEnv,
   ) {}
 
   /** Public endpoints may open a salon context only for active, subscribed salons. */
@@ -117,7 +120,8 @@ export class CustomerPortalService {
     await this.assertPublicSalon(input.salon_id);
     const code = await this.db.run({ salonId: input.salon_id }, (tx) => this.otp.sendCustomerOtp(tx, input.salon_id, input.phone, meta.ip));
     await this.otp.deliverCustomerOtp(input.phone, code);
-    return { sent: true, expires_in_seconds: 300 };
+    // Demo servers have no SMS gateway: the app shows the code it would have texted.
+    return { sent: true, expires_in_seconds: 300, ...(this.env.DEMO_MODE ? { demo_code: code } : {}) };
   }
 
   async verifyOtp(input: CustomerVerifyOtpInput, meta: RequestMeta) {

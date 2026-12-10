@@ -1,8 +1,10 @@
-import { HttpStatus, Injectable } from '@nestjs/common';
+import { HttpStatus, Inject, Injectable } from '@nestjs/common';
+import { ApiEnv } from '@barber/configuration';
 import { ERROR_CODES } from '@barber/shared-types';
 import { LoginInput, ResetPasswordInput, SendOtpInput, VerifyOtpInput } from '@barber/validation';
 import { RequestMeta, UserPrincipal } from '../../common/auth-context';
 import { AppError } from '../../common/errors/app-error';
+import { ENV } from '../../config/env';
 import { PrismaService } from '../../database/prisma.service';
 import { TenantDb } from '../../database/tenant-db.service';
 import { OtpService } from './otp.service';
@@ -34,13 +36,15 @@ export class AuthService {
     private readonly passwords: PasswordService,
     private readonly tokens: TokenService,
     private readonly otp: OtpService,
+    @Inject(ENV) private readonly env: ApiEnv,
   ) {}
 
-  async sendOtp(input: SendOtpInput, meta: RequestMeta): Promise<{ sent: true; expires_in_seconds: number }> {
+  async sendOtp(input: SendOtpInput, meta: RequestMeta): Promise<{ sent: true; expires_in_seconds: number; demo_code?: string }> {
     const exists = !!(await this.prisma.users.findUnique({ where: { phone_normalized: input.phone }, select: { id: true } }));
     const deliver = input.purpose === 'register' ? !exists : exists;
-    await this.otp.sendUserOtp(input.phone, input.purpose, meta.ip, deliver);
-    return { sent: true, expires_in_seconds: 300 };
+    const code = await this.otp.sendUserOtp(input.phone, input.purpose, meta.ip, deliver);
+    // Demo servers have no SMS gateway: the app shows the code it would have texted.
+    return { sent: true, expires_in_seconds: 300, ...(this.env.DEMO_MODE && code ? { demo_code: code } : {}) };
   }
 
   async verifyOtp(input: VerifyOtpInput, meta: RequestMeta) {
