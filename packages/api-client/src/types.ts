@@ -134,3 +134,28 @@ export interface CommissionPayout {
   id: string; staff_id: string; period_start: string; period_end: string; total_amount: Money; status: 'paid' | 'voided'; method: PaymentMethod;
   reference: string | null; notes: string | null; paid_at: string; voided_at: string | null; void_reason: string | null; created_at: string;
 }
+
+export interface SalesDay {
+  date: string; invoices: number; gross: Money; discounts: Money; tax: Money; sales: Money; collected: Money; cash: Money; card: Money;
+  mobile_wallet: Money; bank_transfer: Money; refunds: Money; expenses: Money; commissions: Money; net_collected: Money; net_profit: Money;
+}
+export interface SalesReport { from: string; to: string; branch_id: string | null; totals: Omit<SalesDay, 'date'>; days: SalesDay[] }
+export interface StaffPerformance {
+  from: string; to: string;
+  staff: { staff_id: string; display_name: string; services: number; revenue: Money; commission: Money; completed_appointments: number; no_shows: number; walk_ins_served: number; average_rating: number | null }[];
+}
+export interface ServicesReport { from: string; to: string; services: { service_id: string; name: string; count: number; quantity: number; revenue: Money; discounts: Money }[] }
+export interface CustomersReport {
+  from: string; to: string; new_customers: number; active_customers: number; returning_customers: number;
+  top_customers: { customer_id: string; full_name: string; visits: number; spent: Money }[];
+}
+export interface CashDay {
+  branch_id: string; business_date: string; opening_float: Money; cash_in: Money; cash_refunds: Money; cash_expenses: Money; cash_payouts: Money; expected_cash: Money;
+  collected: Record<string, Money>; refunds: Record<string, Money>; sales: { invoices: number; total: Money };
+  open_invoices: { count: number; balance_due: Money }; drafts: number; closing: CashClosing | null; changed_since_close: boolean;
+}
+export interface CashClosing {
+  id: string; branch_id: string; business_date: string; opening_float: Money; cash_in: Money; cash_refunds: Money; cash_expenses: Money; cash_payouts: Money;
+  expected_cash: Money; counted_cash: Money; difference: Money; float_kept: Money; deposited: Money; notes: string | null;
+  closed_at: string; closed_by_name: string | null; voided_at: string | null; void_reason: string | null;
+}

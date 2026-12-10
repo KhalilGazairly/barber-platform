@@ -8,6 +8,7 @@ import { Button, Card, Chip, ErrorView, Input, Loading, Row, Screen, Section, St
 import { api } from '../../lib/api';
 import { useSession } from '../../lib/session';
 import { newKey } from '../../lib/use-catalog';
+import { RefundPanel } from '../../components/refund-panel';
 
 const METHODS: PaymentMethod[] = ['cash', 'card', 'mobile_wallet', 'bank_transfer'];
 
@@ -84,6 +85,7 @@ export default function InvoiceScreen() {
         <Line bold label={t('inv.total')} value={formatMoney(inv.total, lang)} />
         <Line label={t('inv.paid')} value={formatMoney(inv.amount_paid, lang)} />
         <Line bold label={t('inv.balance')} value={formatMoney(inv.balance_due, lang)} />
+        {Number(inv.amount_refunded) > 0 ? <Line label={t('rf.refunded')} value={`− ${formatMoney(inv.amount_refunded, lang)}`} /> : null}
       </Card>
 
       {inv.status === 'draft' && canManage ? (
@@ -112,6 +114,8 @@ export default function InvoiceScreen() {
           {inv.payments.map((p) => <Line key={p.id} label={`${t(`pay.${p.method}`)} · ${formatTime(p.received_at, lang)}`} value={formatMoney(p.amount, lang)} />)}
         </Section>
       ) : null}
+
+      <RefundPanel inv={inv} canRefund={s.can(PERMISSIONS.POS_REFUND)} onDone={(x) => { updated(x); void qc.invalidateQueries({ queryKey: ['commissions'] }); void qc.invalidateQueries({ queryKey: ['cash'] }); }} />
 
       {['draft', 'issued'].includes(inv.status) && s.can(PERMISSIONS.POS_VOID) ? (
         <Section title={t('inv.void')}>

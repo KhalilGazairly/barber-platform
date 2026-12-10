@@ -95,6 +95,9 @@ the database is the final guarantee and the API gives a friendly error.
 | BR-P-8 | Payment and refund requests accept an idempotency key; repeats return the original result | DB unique + API |
 | BR-P-9 | Product sales decrement branch inventory; stock cannot go negative | DB CHECK + API |
 | BR-P-10 | Money uses NUMERIC(12,2); all arithmetic on the server with decimal arithmetic | DB + API |
+| BR-P-11 | Day close per branch and Cairo day: expected cash = opening float (previous closing's kept float, or typed on the first closing) + cash payments − cash refunds − cash expenses − cash commission payouts; difference = counted − expected; deposited = counted − float kept | API + DB CHECK + test |
+| BR-P-12 | One live closing per branch and day (partial unique index); a closing is voided with a reason, never deleted. Receptionists close; only owners/managers reopen | DB + API + test |
+| BR-P-13 | Activity after a closing does not change the snapshot; the day shows `changed_since_close` until it is reopened and closed again | API + test |
 
 ## Commissions
 

@@ -46,6 +46,7 @@ subscriptions, platform payments) and aggregate counts. Public discovery goes th
 | 10 marketing & system | `notification_templates`, `notifications`, `notification_logs`, `marketing_campaigns`, `campaign_recipients`, `reviews`, `audit_logs`, `platform_audit_logs`, `idempotency_keys`, `file_uploads`, `webhook_events` |
 | 11 RLS & grants | policies, `app_runtime` grants, job helper functions |
 | 12 reference data | roles and permission matrix (OWNER, MANAGER, RECEPTIONIST, BARBER), subscription plans (starter / pro / business, 14-day trial), default notification templates (ar/en) |
+| 13 Day close | `cash_closings` (snapshot per branch and business day; partial unique index on live rows; RLS; permissions `cash.close`, `cash.reopen`) |
 
 ## Integrity rules enforced by the database
 

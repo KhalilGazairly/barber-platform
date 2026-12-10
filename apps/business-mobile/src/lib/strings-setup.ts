@@ -2,6 +2,25 @@ import { Dict } from '@barber/mobile-core';
 
 /** Strings of the salon setup screens (More → Salon setup). */
 export const setupAr: Dict = {
+  'rf.open': 'استرداد مبلغ', 'rf.title': 'استرداد', 'rf.amount': 'المبلغ المسترد', 'rf.max': 'الحد الأقصى {amount}', 'rf.method': 'طريقة الرد للعميل',
+  'rf.reason': 'سبب الاسترداد', 'rf.submit': 'استرداد {amount}', 'rf.confirm': 'رد {amount} للعميل {method}؟ تُخصم عمولة الحلاق والنقاط بنفس النسبة.',
+  'rf.done': 'تم تسجيل الاسترداد', 'rf.list': 'المرتجعات', 'rf.refunded': 'المسترد', 'rf.invalid': 'اكتب مبلغاً صحيحاً وسبباً',
+  'rep.title': 'التقارير', 'rep.entryHint': 'المبيعات والتحصيل والأرباح والحلاقين والخدمات', 'rep.today': 'اليوم', 'rep.yesterday': 'أمس',
+  'rep.sales': 'المبيعات', 'rep.invoices': '{n} فاتورة', 'rep.collected': 'المحصّل', 'rep.refunds': 'المرتجعات', 'rep.netCollected': 'صافي التحصيل',
+  'rep.expenses': 'المصروفات', 'rep.commissions': 'العمولات', 'rep.profit': 'صافي الربح', 'rep.discounts': 'الخصومات', 'rep.tax': 'الضريبة',
+  'rep.byMethod': 'التحصيل حسب طريقة الدفع', 'rep.byDay': 'يوماً بيوم', 'rep.staff': 'الحلاقون', 'rep.services': 'الخدمات', 'rep.customers': 'العملاء',
+  'rep.staffLine': '{n} خدمة · عمولة {commission}', 'rep.noShows': 'لم يحضر {n}', 'rep.walkIns': 'طابور {n}', 'rep.serviceLine': '{n} مرة',
+  'rep.newCustomers': 'جدد', 'rep.activeCustomers': 'اشتروا', 'rep.returning': 'عادوا', 'rep.topCustomers': 'أكثر العملاء إنفاقاً', 'rep.visits': '{n} زيارة',
+  'rep.profitHint': 'صافي التحصيل − المصروفات − العمولات', 'rep.empty': 'لا توجد مبيعات في هذه الفترة',
+  'cash.title': 'تقفيل اليوم', 'cash.entryHint': 'عدّ الدرج ومطابقة النقدية', 'cash.day': 'اليوم', 'cash.opening': 'رصيد بداية اليوم في الدرج',
+  'cash.in': 'نقدي محصّل', 'cash.refunds': 'نقدي مردود للعملاء', 'cash.expenses': 'مصروفات نقدية', 'cash.payouts': 'عمولات صُرفت نقداً',
+  'cash.expected': 'المفروض في الدرج', 'cash.otherMethods': 'تحصيل بطرق أخرى', 'cash.sales': 'مبيعات اليوم', 'cash.counted': 'النقدية التي عددتها',
+  'cash.keep': 'تترك في الدرج لبكرة', 'cash.deposit': 'تُسحب من الدرج', 'cash.difference': 'الفرق', 'cash.short': 'عجز', 'cash.over': 'زيادة', 'cash.match': 'مطابق',
+  'cash.notes': 'ملاحظة (اختياري)', 'cash.close': 'تقفيل اليوم', 'cash.confirm': 'تقفيل يوم {date}؟ المفروض {expected} والمعدود {counted}.',
+  'cash.closed': 'اليوم مقفول', 'cash.closedBy': 'قفله {name} الساعة {time}', 'cash.changed': 'حدثت عمليات بعد التقفيل: المفروض الآن {amount}. ألغِ التقفيل وقفّل من جديد.',
+  'cash.openInvoices': '{n} فاتورة غير مدفوعة بالكامل ({amount})', 'cash.drafts': '{n} فاتورة مسودة لم تُصدر', 'cash.reopen': 'إلغاء التقفيل',
+  'cash.reopenReason': 'سبب إلغاء التقفيل', 'cash.history': 'آخر التقفيلات', 'cash.voided': 'ملغي', 'cash.firstDay': 'أول تقفيل: اكتب المبلغ الذي كان في الدرج صباحاً',
+  'cash.invalid': 'اكتب المبالغ بشكل صحيح؛ المتروك لا يزيد عن المعدود', 'err.DAY_ALREADY_CLOSED': 'هذا اليوم مقفول بالفعل',
   'pw.title': 'تعيين كلمة المرور', 'pw.link': 'نسيت كلمة المرور؟ أو أول دخول', 'pw.hint': 'أدخل رقمك المسجل في الصالون وسنرسل لك كوداً',
   'pw.new': 'كلمة المرور الجديدة (٨ أحرف على الأقل)', 'pw.submit': 'حفظ والدخول',
 
@@ -97,6 +116,25 @@ export const setupAr: Dict = {
 };
 
 export const setupEn: Dict = {
+  'rf.open': 'Refund', 'rf.title': 'Refund', 'rf.amount': 'Amount to refund', 'rf.max': 'Up to {amount}', 'rf.method': 'Refunded by',
+  'rf.reason': 'Reason', 'rf.submit': 'Refund {amount}', 'rf.confirm': 'Give {amount} back to the customer by {method}? Barber commission and points are reversed in proportion.',
+  'rf.done': 'Refund recorded', 'rf.list': 'Refunds', 'rf.refunded': 'Refunded', 'rf.invalid': 'Enter a valid amount and a reason',
+  'rep.title': 'Reports', 'rep.entryHint': 'Sales, collections, profit, barbers and services', 'rep.today': 'Today', 'rep.yesterday': 'Yesterday',
+  'rep.sales': 'Sales', 'rep.invoices': '{n} invoices', 'rep.collected': 'Collected', 'rep.refunds': 'Refunds', 'rep.netCollected': 'Net collected',
+  'rep.expenses': 'Expenses', 'rep.commissions': 'Commissions', 'rep.profit': 'Net profit', 'rep.discounts': 'Discounts', 'rep.tax': 'VAT',
+  'rep.byMethod': 'Collected by method', 'rep.byDay': 'Day by day', 'rep.staff': 'Barbers', 'rep.services': 'Services', 'rep.customers': 'Customers',
+  'rep.staffLine': '{n} services · commission {commission}', 'rep.noShows': '{n} no-shows', 'rep.walkIns': '{n} walk-ins', 'rep.serviceLine': '{n} times',
+  'rep.newCustomers': 'New', 'rep.activeCustomers': 'Bought', 'rep.returning': 'Returning', 'rep.topCustomers': 'Top customers', 'rep.visits': '{n} visits',
+  'rep.profitHint': 'Net collected − expenses − commissions', 'rep.empty': 'No sales in this period',
+  'cash.title': 'Close the day', 'cash.entryHint': 'Count the drawer and reconcile cash', 'cash.day': 'Day', 'cash.opening': 'Opening float in the drawer',
+  'cash.in': 'Cash taken', 'cash.refunds': 'Cash refunded', 'cash.expenses': 'Cash expenses', 'cash.payouts': 'Commission paid in cash',
+  'cash.expected': 'Expected in the drawer', 'cash.otherMethods': 'Collected by other methods', 'cash.sales': "Today's sales", 'cash.counted': 'Cash you counted',
+  'cash.keep': 'Leave in the drawer for tomorrow', 'cash.deposit': 'Take out of the drawer', 'cash.difference': 'Difference', 'cash.short': 'Short', 'cash.over': 'Over', 'cash.match': 'Matches',
+  'cash.notes': 'Note (optional)', 'cash.close': 'Close the day', 'cash.confirm': 'Close {date}? Expected {expected}, counted {counted}.',
+  'cash.closed': 'Day closed', 'cash.closedBy': 'Closed by {name} at {time}', 'cash.changed': 'Activity after closing: expected is now {amount}. Reopen and close again.',
+  'cash.openInvoices': '{n} invoices not fully paid ({amount})', 'cash.drafts': '{n} draft invoices not issued', 'cash.reopen': 'Reopen the day',
+  'cash.reopenReason': 'Why reopen', 'cash.history': 'Recent closings', 'cash.voided': 'Voided', 'cash.firstDay': 'First closing: enter what was in the drawer this morning',
+  'cash.invalid': 'Enter valid amounts; the float cannot exceed the count', 'err.DAY_ALREADY_CLOSED': 'This day is already closed',
   'pw.title': 'Set your password', 'pw.link': 'Forgot password? Or first sign-in', 'pw.hint': "Enter the number the salon registered and we'll send a code",
   'pw.new': 'New password (at least 8 characters)', 'pw.submit': 'Save and sign in',
 

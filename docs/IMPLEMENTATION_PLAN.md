@@ -39,7 +39,7 @@ Thirteen phases, each delivered as DB migration + API + client + tests. A phase 
 |---|---|
 | File attachments | Salon logos and staff photos are done (local or S3 storage, business-app screen). Receipts/other attachments are not; the S3 driver has unit tests only and has not been run against a live S3/MinIO server in CI |
 | Plan feature flags | plan `features` (memberships, campaigns…) are stored but not enforced; branch/staff limits are enforced |
-| Business app coverage | covers sign-up, password reset, salon setup (services, barbers and their sign-ins, team members, hours, settings, commissions, loyalty, memberships, photos), dashboard, appointments, queue, customers, POS, commission payouts and a barber's own commission. Campaigns, expenses, inventory, detailed reports, refunds and adding branches are API-only |
+| Business app coverage | covers sign-up, password reset, salon setup (services, barbers and their sign-ins, team members, hours, settings, commissions, loyalty, memberships, photos), dashboard, appointments, queue, customers, POS with refunds, reports, day close, commission payouts and a barber's own commission. Campaigns, expenses, inventory and adding branches are API-only |
 | Customer app | reschedule from the app, notifications inbox screen, salon reviews list |
 | Booking holds | table and cleanup job exist; no hold endpoints (bookings are atomic, so holds are an optimisation) |
 | Loyalty points expiry | not implemented (rewards and memberships do expire) |

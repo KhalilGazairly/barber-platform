@@ -3,18 +3,16 @@ import type { CommissionTotals } from '@barber/api-client';
 import { Card, Choice, Row, Text, formatDate, formatMoney, useI18n, useTheme } from '@barber/mobile-core';
 import type { PeriodKey } from '../lib/periods';
 
-export function PeriodPicker({ value, onChange }: { value: PeriodKey; onChange: (k: PeriodKey) => void }) {
+const LABELS: Record<PeriodKey, string> = { today: 'rep.today', yesterday: 'rep.yesterday', last_7: 'po.last7', this_month: 'po.thisMonth', last_month: 'po.lastMonth' };
+
+export function PeriodPicker({ value, onChange, keys = ['this_month', 'last_month', 'last_7'] }: { value: PeriodKey; onChange: (k: PeriodKey) => void; keys?: PeriodKey[] }) {
   const { t } = useI18n();
-  return (
-    <Choice<PeriodKey>
-      options={[{ value: 'this_month', label: t('po.thisMonth') }, { value: 'last_month', label: t('po.lastMonth') }, { value: 'last_7', label: t('po.last7') }]}
-      value={value} onChange={onChange}
-    />
-  );
+  return <Choice<PeriodKey> options={keys.map((k) => ({ value: k, label: t(LABELS[k]) }))} value={value} onChange={onChange} />;
 }
 
 export function periodLabel(p: { from: string; to: string }, lang: 'ar' | 'en', t: (k: string, v?: Record<string, string | number>) => string) {
   const f = (d: string) => formatDate(`${d}T12:00:00Z`, lang, { day: 'numeric', month: 'short' });
+  if (p.from === p.to) return formatDate(`${p.from}T12:00:00Z`, lang);
   return t('po.period', { from: f(p.from), to: f(p.to) });
 }
 

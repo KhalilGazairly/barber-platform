@@ -123,3 +123,26 @@ export const inventoryAdjustmentSchema = z.object({
   reason: z.string().max(300).optional(),
 });
 export type InventoryAdjustmentInput = z.infer<typeof inventoryAdjustmentSchema>;
+
+/* --------------------------------------------------------------- day close */
+export const cashDayQuery = z.object({ branch_id: z.uuid().optional(), date: isoDate.optional() });
+export type CashDayQuery = z.infer<typeof cashDayQuery>;
+
+export const cashCloseSchema = z
+  .object({
+    branch_id: z.uuid().optional(),
+    business_date: isoDate,
+    /** Cash counted in the drawer at closing. */
+    counted_cash: money,
+    /** Cash left in the drawer as tomorrow's opening float; the rest is taken out (deposited). */
+    float_kept: money.default('0'),
+    /** Overrides the opening float carried from the previous closing (e.g. the first day). */
+    opening_float: money.optional(),
+    notes: z.string().trim().max(500).optional(),
+    idempotency_key: z.string().min(8).max(100).optional(),
+  })
+  .refine((v) => Number(v.float_kept) <= Number(v.counted_cash), { message: 'float_kept cannot exceed counted_cash', path: ['float_kept'] });
+export type CashCloseInput = z.infer<typeof cashCloseSchema>;
+
+export const cashClosingsQuery = z.object({ branch_id: z.uuid().optional(), from: isoDate.optional(), to: isoDate.optional() });
+export type CashClosingsQuery = z.infer<typeof cashClosingsQuery>;

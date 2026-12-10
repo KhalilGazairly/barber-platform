@@ -140,8 +140,16 @@ export function createBusinessClient(o: BusinessClientOptions) {
     },
     reports: {
       dashboard: (q: { branch_id?: string; date?: string } = {}) => http.get<T.Dashboard>('/reports/dashboard', q),
-      sales: (q: { from: string; to: string; branch_id?: string }) => http.get<Record<string, unknown>>('/reports/sales', q),
-      staff: (q: { from: string; to: string; branch_id?: string }) => http.get<Record<string, unknown>>('/reports/staff-performance', q),
+      sales: (q: { from: string; to: string; branch_id?: string }) => http.get<T.SalesReport>('/reports/sales', q),
+      staff: (q: { from: string; to: string; branch_id?: string }) => http.get<T.StaffPerformance>('/reports/staff-performance', q),
+      services: (q: { from: string; to: string; branch_id?: string }) => http.get<T.ServicesReport>('/reports/services', q),
+      customers: (q: { from: string; to: string; branch_id?: string }) => http.get<T.CustomersReport>('/reports/customers', q),
+    },
+    cash: {
+      day: (q: { branch_id?: string; date?: string } = {}) => http.get<T.CashDay>('/cash-closings/preview', q),
+      list: (q: { branch_id?: string; from?: string; to?: string } = {}) => http.get<T.CashClosing[]>('/cash-closings', q),
+      close: (b: In<typeof V.cashCloseSchema>) => http.post<T.CashClosing>('/cash-closings', b),
+      void: (cid: string, reason: string) => http.post<T.CashClosing>(`/cash-closings/${id(cid)}/void`, { reason }),
     },
     platform: {
       overview: () => http.get<T.PlatformOverview>('/platform/admin/overview', undefined, { salon: false }),

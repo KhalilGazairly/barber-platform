@@ -102,6 +102,10 @@ export default function Dashboard() {
         <Stat label={t('dash.queue')} value={formatNumber(sumCounts(d.queue), lang)} sub={`${t('dash.newCustomers')}: ${formatNumber(d.new_customers, lang)}`} />
       </Row>
       <Stat label={t('dash.avg')} value={formatMoney(d.sales.average_ticket, lang)} />
+      <Row>
+        <View style={{ flex: 1 }}><Button variant="secondary" title={t('rep.title')} onPress={() => router.push('/reports')} testID="dash-reports" /></View>
+        {s.can(PERMISSIONS.CASH_CLOSE) ? <View style={{ flex: 1 }}><Button variant="secondary" title={t('cash.title')} onPress={() => router.push('/cash')} testID="dash-cash" /></View> : null}
+      </Row>
       {d.top_services.length ? (
         <Section title={t('dash.topServices')}>
           {d.top_services.map((x) => (

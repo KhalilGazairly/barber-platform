@@ -1,4 +1,4 @@
-/** Permission codes (seeded by migration 0012). */
+/** Permission codes (seeded by migrations 0012 and 0013). */
 export const PERMISSIONS = {
   SALON_READ: 'salon.read',
   SALON_UPDATE: 'salon.update',
@@ -28,6 +28,8 @@ export const PERMISSIONS = {
   POS_MANAGE: 'pos.manage',
   POS_REFUND: 'pos.refund',
   POS_VOID: 'pos.void',
+  CASH_CLOSE: 'cash.close',
+  CASH_REOPEN: 'cash.reopen',
   INVENTORY_MANAGE: 'inventory.manage',
   EXPENSES_READ: 'expenses.read',
   EXPENSES_MANAGE: 'expenses.manage',

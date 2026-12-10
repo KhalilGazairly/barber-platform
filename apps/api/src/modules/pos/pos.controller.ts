@@ -3,7 +3,7 @@ import { ApiBearerAuth, ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger
 import { z } from 'zod';
 import { PERMISSIONS } from '@barber/shared-types';
 import {
-  AddInvoiceItemsInput, ApplyRewardInput, CreateExpenseInput, CreateInvoiceInput, CreateProductInput, ExpenseListQuery,
+  AddInvoiceItemsInput, ApplyRewardInput, CashCloseInput, CashClosingsQuery, CashDayQuery, cashCloseSchema, cashClosingsQuery, cashDayQuery, CreateExpenseInput, CreateInvoiceInput, CreateProductInput, ExpenseListQuery,
   InventoryAdjustmentInput, InvoiceListQuery, PaymentInput, PaymentListQuery, RefundInput, SellMembershipInput, UpdateProductInput, VoidInput,
   addInvoiceItemsSchema, applyRewardSchema, createExpenseSchema, createInvoiceSchema, createProductSchema, expenseListQuery,
   inventoryAdjustmentSchema, invoiceListQuery, paymentListQuery, paymentSchema, refundSchema, sellMembershipSchema, updateProductSchema, voidSchema,
@@ -11,6 +11,7 @@ import {
 import { RequestMeta, TenantContext } from '../../common/auth-context';
 import { ReqMeta, RequireActiveSubscription, RequireAnyPermission, RequirePermissions, Tenant } from '../../common/decorators/auth.decorators';
 import { ApiZodBody, ApiZodQuery, zod } from '../../common/validation/zod';
+import { CashClosingService } from './cash-closing.service';
 import { ExpensesService } from './expenses.service';
 import { InventoryService } from './inventory.service';
 import { PosService } from './pos.service';
@@ -146,6 +147,37 @@ export class ExpensesController {
   }
 
   @RequirePermissions(PERMISSIONS.EXPENSES_MANAGE) @Post(':id/void') @HttpCode(200) @ApiZodBody(voidSchema)
+  void(@Tenant() c: TenantContext, @Param('id', ParseUUIDPipe) id: string, @Body(zod(voidSchema)) b: VoidInput, @ReqMeta() m: RequestMeta) {
+    return this.svc.void(c, id, b.reason, m);
+  }
+}
+
+@ApiTags('cash-closings')
+@ApiBearerAuth()
+@ApiHeader({ name: 'X-Salon-Id', required: true })
+@Controller('cash-closings')
+export class CashClosingController {
+  constructor(private readonly svc: CashClosingService) {}
+
+  @RequireAnyPermission(PERMISSIONS.CASH_CLOSE, PERMISSIONS.REPORTS_READ) @Get('preview') @ApiZodQuery(cashDayQuery)
+  @ApiOperation({ summary: "A branch day's drawer figures (expected cash, collections and refunds by method, open invoices) and its closing, if any" })
+  preview(@Tenant() c: TenantContext, @Query(zod(cashDayQuery)) q: CashDayQuery) {
+    return this.svc.preview(c, q);
+  }
+
+  @RequireAnyPermission(PERMISSIONS.CASH_CLOSE, PERMISSIONS.REPORTS_READ) @Get() @ApiZodQuery(cashClosingsQuery)
+  list(@Tenant() c: TenantContext, @Query(zod(cashClosingsQuery)) q: CashClosingsQuery) {
+    return this.svc.list(c, q);
+  }
+
+  @RequirePermissions(PERMISSIONS.CASH_CLOSE) @Post() @ApiZodBody(cashCloseSchema as never)
+  @ApiOperation({ summary: 'Close the day: record the counted cash and the float kept; one live closing per branch and day' })
+  close(@Tenant() c: TenantContext, @Body(zod(cashCloseSchema)) b: CashCloseInput, @ReqMeta() m: RequestMeta) {
+    return this.svc.close(c, b, m);
+  }
+
+  @RequirePermissions(PERMISSIONS.CASH_REOPEN) @Post(':id/void') @HttpCode(200) @ApiZodBody(voidSchema)
+  @ApiOperation({ summary: 'Void a closing (with a reason) so the day can be closed again' })
   void(@Tenant() c: TenantContext, @Param('id', ParseUUIDPipe) id: string, @Body(zod(voidSchema)) b: VoidInput, @ReqMeta() m: RequestMeta) {
     return this.svc.void(c, id, b.reason, m);
   }

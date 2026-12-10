@@ -256,6 +256,10 @@ This file summarises the conventions and lists every endpoint (generated from th
 | GET | `/reports/staff-performance` | List / read staff performance |
 | GET | `/reports/services` | List / read services |
 | GET | `/reports/customers` | List / read customers |
+| GET | `/cash-closings/preview` | A branch day's drawer: opening float (the previous closing's kept float), cash in, cash refunds, cash expenses, cash commission payouts, expected cash; collections and refunds by method; open and draft invoices; the day's closing and `changed_since_close` (`cash.close` or `reports.read`). Query `branch_id?`, `date?` (Cairo day, default today) |
+| GET | `/cash-closings` | Closings of a branch, newest first, voided ones included |
+| POST | `/cash-closings` | Close a day `{ business_date, counted_cash, float_kept, opening_float?, notes?, idempotency_key? }` (`cash.close`). One live closing per branch and day (409 `DAY_ALREADY_CLOSED`); future days → 422 |
+| POST | `/cash-closings/{id}/void` | Void a closing with a reason so the day can be closed again (`cash.reopen`) |
 
 ### Public directory (no auth)
 

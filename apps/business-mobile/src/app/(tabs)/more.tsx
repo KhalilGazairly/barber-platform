@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { PERMISSIONS } from '@barber/shared-types';
 import { View } from 'react-native';
-import { Button, Card, Chip, IconTile, Row, Screen, Section, StatusBadge, Text, formatMoney, formatTime, useI18n } from '@barber/mobile-core';
+import { Button, Card, Chip, IconTile, type IconName, Row, Screen, Section, StatusBadge, Text, formatMoney, formatTime, useI18n } from '@barber/mobile-core';
 import { api } from '../../lib/api';
 import { useSession } from '../../lib/session';
 import { useBranches } from '../../lib/use-catalog';
@@ -43,6 +43,12 @@ export default function More() {
           </Row>
         </Card>
       ) : null}
+      {s.can(PERMISSIONS.CASH_CLOSE) || s.can(PERMISSIONS.REPORTS_READ) ? (
+        <Entry icon="lock-closed-outline" title={t('cash.title')} hint={t('cash.entryHint')} testID="cash-entry" onPress={() => router.push('/cash')} />
+      ) : null}
+      {s.can(PERMISSIONS.REPORTS_READ) ? (
+        <Entry icon="bar-chart-outline" title={t('rep.title')} hint={t('rep.entryHint')} testID="reports-entry" onPress={() => router.push('/reports')} />
+      ) : null}
       {s.can(PERMISSIONS.COMMISSIONS_READ) ? (
         <Entry icon="cash-outline" title={t('po.title')} hint={t('po.entryHint')} testID="payouts-entry" onPress={() => router.push('/payouts')} />
       ) : null}
@@ -82,7 +88,7 @@ export default function More() {
   );
 }
 
-function Entry({ icon, title, hint, onPress, testID }: { icon: 'cash-outline' | 'wallet-outline'; title: string; hint: string; onPress: () => void; testID: string }) {
+function Entry({ icon, title, hint, onPress, testID }: { icon: IconName; title: string; hint: string; onPress: () => void; testID: string }) {
   return (
     <Card onPress={onPress}>
       <Row style={{ gap: 12 }}>

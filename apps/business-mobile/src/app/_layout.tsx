@@ -41,6 +41,8 @@ function Routes() {
       <Stack.Screen name="setup/commissions" options={{ title: t('setup.commissions') }} />
       <Stack.Screen name="setup/loyalty" options={{ title: t('setup.loyalty') }} />
       <Stack.Screen name="setup/memberships" options={{ title: t('setup.memberships') }} />
+      <Stack.Screen name="reports" options={{ title: t('rep.title') }} />
+      <Stack.Screen name="cash" options={{ title: t('cash.title') }} />
     </Stack>
   );
 }
