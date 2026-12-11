@@ -8,10 +8,15 @@
  *   2. runs pending migrations as the owner (`prisma migrate deploy`);
  *   3. derives DATABASE_URL for `barber_app` when it isn't given;
  *   4. creates or updates the platform admin from ADMIN_PHONE / ADMIN_PASSWORD (optional).
+ * With TRIAL_SECRETS_FILE set (the one-machine trial in infrastructure/trial), secrets that aren't
+ * given are generated once and kept in that file (on the container's volume), and the generated
+ * admin password is printed so the person running the trial can sign in.
  * Without it, it only starts the API (migrations then run as a separate release job).
- * Secrets are never logged.
+ * Secrets are never logged, except the generated trial admin password described above.
  */
 import { execFileSync } from 'child_process';
+import { randomBytes } from 'crypto';
+import * as fs from 'fs';
 import * as path from 'path';
 import { PrismaClient } from '@prisma/client';
 import * as argon2 from 'argon2';
@@ -78,7 +83,36 @@ async function ensureAdmin(ownerUrl: string): Promise<void> {
   }
 }
 
+const TRIAL_SECRETS: Record<string, number> = {
+  DB_APP_PASSWORD: 32, JWT_ACCESS_SECRET: 48, JWT_CUSTOMER_ACCESS_SECRET: 48,
+  OTP_HMAC_SECRET: 48, REFRESH_TOKEN_HMAC_SECRET: 48, ADMIN_PASSWORD: 12,
+};
+
+/** Fills missing secrets from the trial secrets file, generating (and saving) any not there yet. */
+export function loadTrialSecrets(file: string): { generatedAdminPassword: boolean } {
+  const saved: Record<string, string> = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
+  let changed = false;
+  let generatedAdminPassword = false;
+  for (const [name, bytes] of Object.entries(TRIAL_SECRETS)) {
+    if (process.env[name]) continue;
+    if (!saved[name]) {
+      saved[name] = randomBytes(bytes).toString('base64url').slice(0, Math.max(bytes, 12));
+      changed = true;
+    }
+    if (name === 'ADMIN_PASSWORD') generatedAdminPassword = true;
+    process.env[name] = saved[name];
+  }
+  if (changed) {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, JSON.stringify(saved, null, 2), { mode: 0o600 });
+    log('trial secrets generated');
+  }
+  return { generatedAdminPassword };
+}
+
 async function release(): Promise<void> {
+  const trialFile = process.env.TRIAL_SECRETS_FILE;
+  const trial = trialFile ? loadTrialSecrets(trialFile) : null;
   const owner = process.env.MIGRATION_DATABASE_URL;
   if (owner) {
     const ownerUrl = directUrl(owner);
@@ -90,6 +124,9 @@ async function release(): Promise<void> {
     if (appPassword) await ensureRoles(ownerUrl, appPassword);
     migrate(ownerUrl);
     await ensureAdmin(ownerUrl);
+    if (trial?.generatedAdminPassword && process.env.ADMIN_PHONE) {
+      log(`admin login (trial): ${process.env.ADMIN_PHONE} / ${process.env.ADMIN_PASSWORD}`);
+    }
   }
   // Uploads on the local disk are served by this API: point their URLs at its public address.
   if (!process.env.PUBLIC_UPLOADS_URL && process.env.RENDER_EXTERNAL_URL) {

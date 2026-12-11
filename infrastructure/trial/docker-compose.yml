@@ -1,0 +1,82 @@
+# One-machine trial: the whole platform on your own computer, reachable from any phone through
+# free Cloudflare quick tunnels (no account, no card). See README.md in this folder.
+#   docker compose up -d --build
+# Demo mode: SMS codes are shown in the apps. Not for real customers.
+name: barber-trial
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: barber_owner
+      POSTGRES_DB: barber
+      # The database has no published port: only the containers below can reach it.
+      POSTGRES_HOST_AUTH_METHOD: trust
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U barber_owner -d barber"]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [redisdata:/data]
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/api.Dockerfile
+    environment:
+      NODE_ENV: production
+      DEMO_MODE: "true"
+      SMS_DRIVER: console
+      PUSH_DRIVER: log
+      STORAGE_DRIVER: local
+      JOBS_ENABLED: "true"
+      REDIS_URL: redis://redis:6379
+      MIGRATION_DATABASE_URL: postgresql://barber_owner@postgres:5432/barber
+      # Secrets are generated on first start and kept on the api-var volume.
+      TRIAL_SECRETS_FILE: /app/var/trial-secrets.json
+      ADMIN_PHONE: ${ADMIN_PHONE:-+201000000000}
+      ADMIN_NAME: Platform Admin
+      # The apps are served from the same address as the API (see nginx.conf).
+      PUBLIC_UPLOADS_URL: /uploads
+    volumes: [api-var:/app/var]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_started }
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ../..
+      dockerfile: infrastructure/trial/web.Dockerfile
+    ports:
+      - "127.0.0.1:8081:8081" # business app
+      - "127.0.0.1:8082:8082" # customer app
+      - "127.0.0.1:8083:8083" # admin dashboard
+    depends_on: [api]
+    restart: unless-stopped
+
+  tunnel-salon:
+    image: cloudflare/cloudflared:latest
+    command: ["tunnel", "--no-autoupdate", "--url", "http://web:8081"]
+    depends_on: [web]
+    restart: unless-stopped
+  tunnel-book:
+    image: cloudflare/cloudflared:latest
+    command: ["tunnel", "--no-autoupdate", "--url", "http://web:8082"]
+    depends_on: [web]
+    restart: unless-stopped
+  tunnel-admin:
+    image: cloudflare/cloudflared:latest
+    command: ["tunnel", "--no-autoupdate", "--url", "http://web:8083"]
+    depends_on: [web]
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  redisdata:
+  api-var:

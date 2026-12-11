@@ -34,7 +34,8 @@ export const apiEnvSchema = z
     STORAGE_DRIVER: z.enum(['local', 's3']).default('local'),
     LOCAL_UPLOAD_DIR: z.string().default('var/uploads'),
     /** Public base URL the stored files are served from (local default: this API's /uploads). */
-    PUBLIC_UPLOADS_URL: z.string().url().optional(),
+    /** Absolute URL, or a path such as /uploads when the apps are served from the API's origin. */
+    PUBLIC_UPLOADS_URL: z.union([z.string().url(), z.string().regex(/^\/(?!\/)[A-Za-z0-9._~\/-]*$/)]).optional(),
     S3_ENDPOINT: z.string().optional(),
     S3_REGION: z.string().default('us-east-1'),
     S3_BUCKET: z.string().optional(),

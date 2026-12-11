@@ -162,6 +162,10 @@ There is no SMS provider on the trial server. Instead:
 
 Demo mode is also the only way production accepts the console SMS, log push and local storage drivers. Never turn it on where real customers sign in.
 
+### No card: run the trial on your own computer
+
+`infrastructure/trial/` runs the same images with Docker Compose on one machine. Three free Cloudflare quick tunnels give it public links. This needs no account and no card. See `infrastructure/trial/README.md`.
+
 ## Local development
 
 ```bash
